@@ -1,0 +1,48 @@
+# Portafolio · Ariel Arteaga
+
+Sitio estático (HTML + CSS + JavaScript vanilla, sin build ni dependencias) pensado para GitHub Pages.
+
+## Estructura
+
+```
+index.html               estructura y secciones
+assets/css/site.css      sistema de diseño (tokens, bento grid, responsive)
+assets/js/data.js        TODO el contenido: perfil, experiencia, proyectos, nodos, ADRs, stack
+assets/js/app.js         Ctrl+K, filtro cruzado, inspector de arquitectura, consola, reloj
+cv/                      coloca aquí Ariel-Arteaga-CV.pdf
+```
+
+Para editar contenido sólo hace falta tocar `assets/js/data.js`. La paleta de comandos, el filtro y el inspector se generan a partir de ese archivo.
+
+## Antes de publicar
+
+En `assets/js/data.js`, completa los campos `TODO`:
+- `repo` de los proyectos públicos (opcional)
+
+Además, sube el CV a `cv/Ariel-Arteaga-CV.pdf`.
+
+## Ver en local
+
+```powershell
+python -m http.server 5173
+```
+
+Luego abre http://127.0.0.1:5173
+
+## Publicar en GitHub Pages
+
+1. Crea un repositorio llamado `stragari02.github.io`.
+2. Sube el contenido de esta carpeta a la rama `main`.
+3. En **Settings → Pages**, elige *Deploy from a branch* → `main` / `/ (root)`.
+4. El sitio queda en `https://stragari02.github.io`.
+
+Cada vez que publiques cambios en CSS o JS, sube el número `?v=` de los tres recursos en `index.html` (por ejemplo `?v=6` → `?v=7`). Así los visitantes no se quedan con la versión anterior en caché.
+
+## Atajos
+
+| Acción | Atajo |
+|---|---|
+| Paleta de comandos | `Ctrl+K` / `⌘K` / `/` (botón ⌘K en móvil) |
+| Cerrar / limpiar filtro | `Esc` |
+| Enlace directo al inspector | `#inspect/<id-del-proyecto>` |
+| Consola | `help`, `filter <tag>`, `inspect <id>`, ↑↓ historial, Tab autocompleta |

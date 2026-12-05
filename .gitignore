@@ -1,0 +1,7 @@
+# Configuración local del editor/asistente (no forma parte del sitio)
+.claude/
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store

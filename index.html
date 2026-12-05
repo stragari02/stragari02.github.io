@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ariel Arteaga · Senior Fullstack Engineer & Technical Lead</title>
+  <meta name="description" content="Portafolio de Ariel Erick Arteaga Torrico: Senior Fullstack Engineer y Technical Lead. Arquitectura modular, microservicios, sistemas en tiempo real y liderazgo técnico. Disponible para roles remotos.">
+  <meta name="theme-color" content="#0A0A0C">
+  <meta property="og:title" content="Ariel Arteaga · Senior Fullstack Engineer & Technical Lead">
+  <meta property="og:description" content="Arquitectura modular, entrega end-to-end y liderazgo técnico. Open to remote senior roles.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' fill='%2310B981' text-anchor='middle'%3EAA%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css?v=14">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- 1. Top status bar -->
+  <header class="statusbar" role="banner">
+    <div class="statusbar__inner">
+      <a class="statusbar__name mono" href="#whoami">Sobre mí</a>
+      <span class="status-pill" title="Disponibilidad">
+        <span class="dot dot--ok" aria-hidden="true"></span>
+        <span data-bind="availability">Open to Remote Senior Roles</span>
+      </span>
+      <nav class="statusbar__nav" aria-label="Secciones">
+        <a href="#proyectos">Proyectos</a>
+        <a href="#trayectoria">Trayectoria</a>
+        <a href="#stack">Stack</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <button class="kbd-trigger" type="button" data-open-palette aria-haspopup="dialog">
+        <span class="kbd-trigger__label">Buscar</span>
+        <kbd class="mono"><span data-modkey>Ctrl</span>+K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 2. Whoami -->
+    <section id="whoami" class="section hero" aria-labelledby="hero-title">
+      <div class="bento bento--hero">
+        <div class="whoami">
+          <p class="eyebrow mono">~/ariel <span class="muted">$</span> whoami</p>
+          <div class="hero__heading">
+            <h1 id="hero-title" class="hero__name" data-bind="displayName"></h1>
+            <p class="hero__role" data-bind="role"></p>
+            <p class="hero__title" data-bind="hero.headline"></p>
+          </div>
+          <p class="hero__bio" data-bind="hero.bio"></p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" data-link="cv" target="_blank" rel="noopener">Ver CV</a>
+            <a class="btn" data-link="github" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn" data-link="linkedin" target="_blank" rel="noopener">LinkedIn</a>
+            <button class="btn btn--ghost btn--copy mono" type="button" data-copy-email aria-label="Copiar email al portapapeles">
+              <svg class="btn__icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="3" width="8" height="4" rx="1"/>
+                <path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>
+                <path class="btn__icon-check" d="M9 14l2 2 4-4"/>
+              </svg>
+              <span data-copy-label>copy email</span>
+            </button>
+          </div>
+        </div>
+        <section class="card card--api api" id="api" aria-label="Consola API: GET /api/v1/aboutme/">
+          <div class="api__bar mono">
+            <span class="api__method">GET</span>
+            <span class="api__url" title="/api/v1/aboutme/">/api/v1/aboutme/</span>
+            <button type="button" class="api__send" id="api-send">Send</button>
+          </div>
+          <div class="api__meta mono">
+            <div class="api__tabs" role="tablist" aria-label="Vista de la respuesta">
+              <button role="tab" id="api-tab-response" aria-controls="api-response" aria-selected="true" class="api__tab">Response</button>
+              <button role="tab" id="api-tab-headers" aria-controls="api-headers" aria-selected="false" class="api__tab" tabindex="-1">Headers</button>
+            </div>
+            <span class="api__status" id="api-status"><span class="dot dot--ok" aria-hidden="true"></span>200 OK</span>
+            <span class="muted" id="api-time"></span>
+          </div>
+          <div class="api__scroll">
+            <pre class="api__body mono" id="api-response" role="tabpanel" aria-labelledby="api-tab-response" tabindex="0"></pre>
+            <pre class="api__body mono" id="api-headers" role="tabpanel" aria-labelledby="api-tab-headers" tabindex="0" hidden></pre>
+          </div>
+        </section>
+        <ul class="card card--metrics" id="metrics" aria-label="Métricas"></ul>
+      </div>
+    </section>
+
+    <!-- 3. Proyectos -->
+    <section id="proyectos" class="section" aria-labelledby="proj-title">
+      <header class="section__head">
+        <h2 id="proj-title"><span class="mono muted">01 /</span> Casos de estudio</h2>
+        <p class="section__sub">Abre un proyecto para inspeccionar su arquitectura y el registro de decisiones.</p>
+      </header>
+      <div class="filter-bar" id="filter-bar" hidden>
+        <span class="mono">filter:</span>
+        <span class="chip chip--active" id="filter-label"></span>
+        <span class="muted" id="filter-count"></span>
+        <button type="button" class="btn btn--ghost btn--sm mono" data-clear-filter>clear ×</button>
+      </div>
+      <div class="bento bento--projects" id="projects"></div>
+    </section>
+
+    <!-- 4. Trayectoria -->
+    <section id="trayectoria" class="section" aria-labelledby="exp-title">
+      <header class="section__head">
+        <h2 id="exp-title"><span class="mono muted">02 /</span> Trayectoria y liderazgo</h2>
+        <p class="section__sub">Ingeniería fullstack en entornos empresariales y coordinación de equipos multidisciplinarios.</p>
+      </header>
+      <div class="bento bento--exp" id="experience"></div>
+    </section>
+
+    <!-- 5. Stack -->
+    <section id="stack" class="section" aria-labelledby="stack-title">
+      <header class="section__head">
+        <h2 id="stack-title"><span class="mono muted">03 /</span> Matriz de stack y patrones</h2>
+        <p class="section__sub">Selecciona una tecnología para resaltar dónde la apliqué.</p>
+      </header>
+      <div class="bento bento--stack" id="stack-matrix"></div>
+    </section>
+
+    <!-- 6. Contacto -->
+    <section id="contacto" class="section" aria-labelledby="contact-title">
+      <header class="section__head">
+        <h2 id="contact-title"><span class="mono muted">04 /</span> Contacto</h2>
+        <p class="section__sub">Ejecuta un comando o escríbeme directamente.</p>
+      </header>
+      <div class="bento bento--contact">
+        <div class="card console" id="console">
+          <div class="console__bar mono"><span class="dot dot--ok" aria-hidden="true"></span> ariel@profile: ~</div>
+          <div class="console__out mono" id="console-out" role="log" aria-live="polite"></div>
+          <form class="console__form mono" id="console-form" autocomplete="off">
+            <label for="console-input" class="console__prompt">$</label>
+            <input id="console-input" type="text" spellcheck="false" placeholder="escribe 'help'" aria-label="Comando de consola">
+          </form>
+          <div class="console__chips" id="console-chips" aria-label="Comandos sugeridos"></div>
+        </div>
+        <div class="card card--contact">
+          <p class="eyebrow mono">vía rápida</p>
+          <ul class="contact-list">
+            <li><button type="button" class="contact-row" data-copy-email><span class="mono muted">email</span><span data-bind="links.email"></span><span class="mono muted contact-row__act">copiar</span></button></li>
+            <li><a class="contact-row" data-link="linkedin" target="_blank" rel="noopener"><span class="mono muted">linkedin</span><span>Perfil profesional</span><span class="mono muted contact-row__act">↗</span></a></li>
+            <li><a class="contact-row" data-link="github" target="_blank" rel="noopener"><span class="mono muted">github</span><span>Repositorios</span><span class="mono muted contact-row__act">↗</span></a></li>
+            <li><a class="contact-row" data-link="cv" target="_blank" rel="noopener"><span class="mono muted">cv</span><span>Curriculum (PDF)</span><span class="mono muted contact-row__act">↗</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer mono">
+    <span>© <span id="year"></span> <span data-bind="name"></span></span>
+    <span class="muted">static · vanilla js · github pages</span>
+  </footer>
+
+  <!-- Botón flotante móvil para la paleta -->
+  <button class="fab mono" type="button" data-open-palette aria-label="Abrir paleta de comandos">⌘K</button>
+
+  <!-- Paleta de comandos -->
+  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Paleta de comandos" hidden>
+    <div class="palette__backdrop" data-close-palette></div>
+    <div class="palette__panel">
+      <div class="palette__search">
+        <span class="mono muted" aria-hidden="true">›</span>
+        <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Ir a sección, filtrar por tecnología, copiar email…" spellcheck="false" autocomplete="off">
+        <kbd class="mono">esc</kbd>
+      </div>
+      <ul class="palette__list" id="palette-list" role="listbox"></ul>
+      <div class="palette__foot mono muted"><span>↑↓ navegar</span><span>↵ ejecutar</span><span>esc cerrar</span></div>
+    </div>
+  </div>
+
+  <!-- Inspector de arquitectura -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer__backdrop" data-close-drawer></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <header class="drawer__head">
+        <div>
+          <p class="eyebrow mono" id="drawer-kicker"></p>
+          <h2 id="drawer-title"></h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-drawer aria-label="Cerrar inspector">×</button>
+      </header>
+      <div class="drawer__body">
+        <p id="drawer-summary" class="muted"></p>
+        <a id="drawer-repo" class="drawer__repo mono" target="_blank" rel="noopener" hidden></a>
+        <div class="tabs" role="tablist" aria-label="Vistas del inspector">
+          <button role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true" class="tab mono">component-map</button>
+          <button role="tab" id="tab-adr" aria-controls="panel-adr" aria-selected="false" class="tab mono" tabindex="-1">decision-log</button>
+        </div>
+        <section id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+          <div class="archmap" id="archmap"></div>
+          <div class="node-detail card" id="node-detail" aria-live="polite"></div>
+        </section>
+        <section id="panel-adr" role="tabpanel" aria-labelledby="tab-adr" hidden>
+          <ol class="adr-list" id="adr-list"></ol>
+        </section>
+        <div class="drawer__tags" id="drawer-tags"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Sube ?v= al publicar cambios para evitar versiones en caché -->
+  <script src="assets/js/data.js?v=14"></script>
+  <script src="assets/js/app.js?v=14"></script>
+</body>
+</html>
