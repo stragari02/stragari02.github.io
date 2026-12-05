@@ -8,22 +8,22 @@ Sitio estático (HTML + CSS + JavaScript vanilla, sin build ni dependencias) pen
 index.html               estructura y secciones
 assets/css/site.css      sistema de diseño (tokens, bento grid, responsive)
 assets/js/i18n.js        textos de interfaz en inglés y español
-assets/js/data.js        TODO el contenido: perfil, experiencia, proyectos, nodos, ADRs, stack y CV
-assets/js/app.js         Ctrl+K, filtro cruzado, inspector, consola, CV e idioma
-cv/                      (pendiente) aquí irá el PDF del CV
+assets/js/data.js        TODO el contenido: perfil, experiencia, proyectos, nodos, ADRs y stack
+assets/js/app.js         Ctrl+K, filtro cruzado, inspector, consola, idioma y descarga del CV
+cv/                      Ariel-Arteaga-Torrico-CV-EN.pdf (lo descarga el botón "Download CV")
 ```
 
-Para editar contenido sólo hace falta tocar `assets/js/data.js`. La paleta de comandos, el filtro, el inspector y la sección CV se generan a partir de ese archivo.
+Para editar contenido sólo hace falta tocar `assets/js/data.js`. La paleta de comandos, el filtro y el inspector se generan a partir de ese archivo.
 
 ## Idiomas
 
 El sitio abre en inglés y tiene un selector EN / ES en la barra superior (también `lang es` en la consola o "Switch to Spanish" en Ctrl+K). La elección se guarda en el navegador. Para compartir un enlace en español usa `?lang=es`.
 
-En `data.js`, los textos traducibles se escriben como `t("inglés", "español")`. El CV tiene una versión completa por idioma en `cv.en` y `cv.es`.
+En `data.js`, los textos traducibles se escriben como `t("inglés", "español")`.
 
 ## Pendiente
 
-- Descarga del CV en PDF: cuando exista, súbelo a `cv/` y cambia `links.cv` en `data.js`.
+- Para actualizar el CV, reemplaza `cv/Ariel-Arteaga-Torrico-CV-EN.pdf` (o cambia `links.cv` en `data.js`).
 - `repo` de los proyectos que no tienen repositorio público (opcional).
 
 ## Ver en local
@@ -50,4 +50,4 @@ Cada vez que publiques cambios en CSS o JS, sube el número `?v=` de los cuatro 
 | Paleta de comandos | `Ctrl+K` / `⌘K` / `/` (botón ⌘K en móvil) |
 | Cerrar / limpiar filtro | `Esc` |
 | Enlace directo al inspector | `#inspect/<id-del-proyecto>` |
-| Consola | `help`, `filter <tag>`, `inspect <id>`, `lang <en\|es>`, `cv`, ↑↓ historial, Tab autocompleta |
+| Consola | `help`, `filter <tag>`, `inspect <id>`, `lang <en\|es>`, `cv` (descarga el PDF), ↑↓ historial, Tab autocompleta |

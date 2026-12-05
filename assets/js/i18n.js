@@ -13,7 +13,6 @@ window.I18N = {
     "nav.projects": "Projects",
     "nav.experience": "Experience",
     "nav.stack": "Stack",
-    "nav.cv": "Résumé",
     "nav.contact": "Contact",
     "status.title": "Availability",
     search: "Search",
@@ -33,8 +32,6 @@ window.I18N = {
     "exp.sub": "Full stack engineering in enterprise environments and coordination of multidisciplinary teams.",
     "stack.title": "Stack & patterns matrix",
     "stack.sub": "Select a technology to highlight where I applied it.",
-    "cv.title": "Résumé",
-    "cv.sub": "Full résumé, ATS-friendly format. Switch the language to read it in Spanish.",
     "contact.title": "Contact",
     "contact.sub": "Run a command or write to me directly.",
     "console.placeholder": "type 'help'",
@@ -53,19 +50,6 @@ window.I18N = {
     "palette.close": "esc close",
     "drawer.close": "Close inspector",
     "drawer.tabs": "Inspector views",
-
-    "cv.summary": "Professional Summary",
-    "cv.skills": "Technical Skills",
-    "cv.experience": "Professional Experience",
-    "cv.education": "Education",
-    "cv.certs": "Certifications",
-    "cv.extra": "Additional Skills & Tools",
-    "cv.languages": "Languages",
-    "cv.tech": "Technologies",
-    "cv.legacy": "Legacy support",
-    "cv.expand": "show full résumé ↓",
-    "cv.collapse": "collapse ↑",
-    "cv.pdf": "Download PDF (English)",
 
     "filter.count": (p, b) => `${p} project(s) · ${b} experience block(s)`,
     "filter.toast": (l, p, b) => `${l} · ${p} project(s), ${b} block(s)`,
@@ -91,7 +75,6 @@ window.I18N = {
     "pg.projects": "Case studies",
     "pg.experience": "Experience & leadership",
     "pg.stack": "Stack matrix",
-    "pg.cv": "Résumé (CV)",
     "pg.contact": "Contact",
     "pg.copyEmail": "Copy email",
     "pg.download": "Download CV (PDF, English)",
@@ -120,7 +103,7 @@ window.I18N = {
     "c.unknown": (c) => `unrecognized command: ${c} · type <span class="key">help</span>`,
     "c.welcome": `Profile console. Click a command or type <span class="key">help</span>.`,
     "c.lang": "language set to English",
-    "c.cv": "jumping to the résumé section"
+    "c.cv": "downloading résumé (PDF, English)"
   },
 
   es: {
@@ -132,7 +115,6 @@ window.I18N = {
     "nav.projects": "Proyectos",
     "nav.experience": "Trayectoria",
     "nav.stack": "Stack",
-    "nav.cv": "CV",
     "nav.contact": "Contacto",
     "status.title": "Disponibilidad",
     search: "Buscar",
@@ -152,8 +134,6 @@ window.I18N = {
     "exp.sub": "Ingeniería fullstack en entornos empresariales y coordinación de equipos multidisciplinarios.",
     "stack.title": "Matriz de stack y patrones",
     "stack.sub": "Selecciona una tecnología para resaltar dónde la apliqué.",
-    "cv.title": "Curriculum vitae",
-    "cv.sub": "CV completo en formato compatible con ATS. Cambia el idioma para leerlo en inglés.",
     "contact.title": "Contacto",
     "contact.sub": "Ejecuta un comando o escríbeme directamente.",
     "console.placeholder": "escribe 'help'",
@@ -172,19 +152,6 @@ window.I18N = {
     "palette.close": "esc cerrar",
     "drawer.close": "Cerrar inspector",
     "drawer.tabs": "Vistas del inspector",
-
-    "cv.summary": "Resumen profesional",
-    "cv.skills": "Habilidades técnicas",
-    "cv.experience": "Experiencia profesional",
-    "cv.education": "Formación académica",
-    "cv.certs": "Certificaciones",
-    "cv.extra": "Habilidades y herramientas adicionales",
-    "cv.languages": "Idiomas",
-    "cv.tech": "Tecnologías",
-    "cv.legacy": "Soporte a sistemas legados",
-    "cv.expand": "ver CV completo ↓",
-    "cv.collapse": "contraer ↑",
-    "cv.pdf": "Descargar PDF (inglés)",
 
     "filter.count": (p, b) => `${p} proyecto(s) · ${b} bloque(s) de experiencia`,
     "filter.toast": (l, p, b) => `${l} · ${p} proyecto(s), ${b} bloque(s)`,
@@ -210,7 +177,6 @@ window.I18N = {
     "pg.projects": "Casos de estudio",
     "pg.experience": "Trayectoria y liderazgo",
     "pg.stack": "Matriz de stack",
-    "pg.cv": "Curriculum vitae (CV)",
     "pg.contact": "Contacto",
     "pg.copyEmail": "Copiar email",
     "pg.download": "Descargar CV (PDF, inglés)",
@@ -239,6 +205,6 @@ window.I18N = {
     "c.unknown": (c) => `comando no reconocido: ${c} · escribe <span class="key">help</span>`,
     "c.welcome": `Consola de perfil. Pulsa un comando o escribe <span class="key">help</span>.`,
     "c.lang": "idioma cambiado a español",
-    "c.cv": "yendo a la sección del CV"
+    "c.cv": "descargando CV (PDF, inglés)"
   }
 };

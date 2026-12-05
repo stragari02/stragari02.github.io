@@ -215,7 +215,7 @@
   });
 
   /* ------------------------------------------------------------------ *
-   * Render: experiencia, proyectos, stack, CV
+   * Render: experiencia, proyectos, stack
    * ------------------------------------------------------------------ */
   function renderExperience() {
     const [lead, ...rest] = P.experience;
@@ -283,65 +283,6 @@
         <div class="chips">${g.items.map((t) => chip(t, `title="${esc(tr("stack.usage", usage(t)))}"`)).join("")}</div>
       </div>`).join("");
   }
-
-  function renderCV() {
-    const c = P.cv[lang];
-    const doc = $("#cv-doc");
-    const sec = (key, body) => `<section class="cv__sec"><h4 class="cv__h mono">${esc(tr(key))}</h4>${body}</section>`;
-    const pairs = (rows) => `<ul class="cv__pairs">${rows.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join("")}</ul>`;
-    const jobs = c.jobs.map((j) => `
-      <div class="cv__job">
-        <div class="cv__job-head">
-          <h5 class="cv__role">${esc(j.role)} <span class="cv__company">| ${esc(j.company)}</span></h5>
-          <span class="cv__period mono">${esc(j.period)}</span>
-        </div>
-        <p class="cv__tech"><em>${esc(tr("cv.tech"))}:</em> ${esc(j.tech)}</p>
-        ${j.legacy ? `<p class="cv__tech"><em>${esc(tr("cv.legacy"))}:</em> ${esc(j.legacy)}</p>` : ""}
-        <ul class="cv__bullets">${j.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
-      </div>`).join("");
-    const site = location.host || "stragari02.github.io";
-    doc.innerHTML = `
-      <header class="cv__head">
-        <div>
-          <h3 class="cv__name">${esc(P.name)}</h3>
-          <p class="cv__title mono">${esc(c.title)}</p>
-        </div>
-        <ul class="cv__contact mono">
-          <li>${esc(c.location)}</li>
-          <li><a href="mailto:${esc(P.links.email)}">${esc(P.links.email)}</a></li>
-          <li><a href="${esc(P.links.linkedin)}" target="_blank" rel="noopener">linkedin.com/in/ariel-erick-arteaga</a></li>
-          <li><a href="${esc(P.links.github)}" target="_blank" rel="noopener">github.com/stragari02</a></li>
-        </ul>
-      </header>
-      <div class="cv__grid">
-        <div class="cv__main">
-          ${sec("cv.summary", `<p class="cv__summary">${esc(c.summary)}</p>`)}
-          ${sec("cv.experience", jobs)}
-        </div>
-        <aside class="cv__side">
-          ${sec("cv.skills", pairs(c.skills))}
-          ${sec("cv.education", `<ul class="cv__list">${c.education.map(([d, w]) => `<li><strong>${esc(d)}</strong><span>${esc(w)}</span></li>`).join("")}</ul>`)}
-          ${sec("cv.certs", `<ul class="cv__list">${c.certs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)}
-          ${sec("cv.extra", pairs(c.extra))}
-          ${sec("cv.languages", pairs(c.languages))}
-          <a class="btn btn--primary btn--sm mono cv__download" href="${esc(P.links.cv)}" download="${esc(cvFile)}" type="application/pdf">↓ ${esc(tr("cv.pdf"))}</a>
-          <p class="cv__note mono muted">${esc(site)}</p>
-        </aside>
-      </div>
-      <div class="cv__fade" aria-hidden="true"></div>
-      <button type="button" class="btn btn--ghost btn--sm mono cv__toggle" data-cv-toggle aria-expanded="${!doc.classList.contains("is-collapsed")}" aria-controls="cv-doc">
-        ${esc(tr(doc.classList.contains("is-collapsed") ? "cv.expand" : "cv.collapse"))}
-      </button>`;
-  }
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-cv-toggle]");
-    if (!b) return;
-    const doc = $("#cv-doc");
-    const collapsed = doc.classList.toggle("is-collapsed");
-    b.setAttribute("aria-expanded", String(!collapsed));
-    b.textContent = tr(collapsed ? "cv.expand" : "cv.collapse");
-    if (collapsed) doc.scrollIntoView({ block: "start" });
-  });
 
   /* ------------------------------------------------------------------ *
    * Filtro cruzado
@@ -529,7 +470,6 @@
       ["pg.projects", "#proyectos", "proyectos projects case studies"],
       ["pg.experience", "#trayectoria", "experiencia trayectoria experience leadership scrum tech lead"],
       ["pg.stack", "#stack", "stack tecnologias skills"],
-      ["pg.cv", "#cv", "cv resume résumé curriculum"],
       ["pg.contact", "#contacto", "contact contacto consola console email"]
     ].map(([key, id, kw]) => ({ group: tr("pg.nav"), icon: "#", label: tr(key), kw, hint: id, run: goto(id) }));
 
@@ -697,7 +637,7 @@
     ].join("\n"),
     projects: () => P.projects.map((p) =>
       `  <span class="key">${esc(p.id.padEnd(16, " "))}</span> ${esc(L(p.title))}`).join("\n") + `\n${esc(tr("c.projectsHint"))}`,
-    cv: () => { setTimeout(() => $("#cv").scrollIntoView(), 250); return esc(tr("c.cv")); },
+    cv: () => { downloadCV(); return esc(tr("c.cv")); },
     contact: () => [
       `email     <a href="mailto:${esc(P.links.email)}">${esc(P.links.email)}</a>`,
       `linkedin  <a href="${esc(P.links.linkedin)}" target="_blank" rel="noopener">${esc(P.links.linkedin)}</a>`,
@@ -772,7 +712,6 @@
     renderExperience();
     renderProjects();
     renderStack();
-    renderCV();
     ALL = commands();
     if (activeFilter) setFilter(activeFilter, { toggle: false });
     if (!palette.hidden) renderPalette();
