@@ -1,14 +1,45 @@
-/* Portafolio · lógica interactiva (vanilla JS, sin dependencias). */
+/* Portafolio · lógica interactiva (vanilla JS, sin dependencias). Bilingüe EN (defecto) / ES. */
 (() => {
   "use strict";
 
   const P = window.PROFILE;
+  const STR = window.I18N;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const get = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
-  const tagLabel = (t) => P.tags[t] || t;
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+  /* ------------------------------------------------------------------ *
+   * Idioma: ?lang=es|en > localStorage > inglés
+   * ------------------------------------------------------------------ */
+  const LANGS = ["en", "es"];
+  let lang = (() => {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(q)) return q;
+    try { const s = localStorage.getItem("pref.lang"); if (LANGS.includes(s)) return s; } catch (_) {}
+    return "en";
+  })();
+
+  const isT = (v) => v && typeof v === "object" && !Array.isArray(v) && "en" in v && "es" in v;
+  /* Resuelve un valor traducible (o lo devuelve tal cual). */
+  const L = (v) => (isT(v) ? v[lang] : v);
+  /* Resuelve en profundidad (para el JSON de la consola API). */
+  const deepL = (v) => isT(v) ? v[lang]
+    : Array.isArray(v) ? v.map(deepL)
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepL(x)]))
+    : v;
+  const tr = (key, ...args) => {
+    const v = STR[lang][key] ?? STR.en[key] ?? key;
+    return typeof v === "function" ? v(...args) : v;
+  };
+  const tagLabel = (t) => L(P.tags[t]) || t;
+  const cvFile = P.links.cv.split("/").pop();
+  /* Descarga directa del PDF (sin abrir pestaña ni visor) */
+  function downloadCV() {
+    const a = Object.assign(document.createElement("a"), { href: P.links.cv, download: cvFile });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
 
   /* ------------------------------------------------------------------ *
    * Preferencias persistentes (contraste / lectura)
@@ -33,18 +64,33 @@
   prefs.load();
 
   /* ------------------------------------------------------------------ *
-   * Bindings estáticos
+   * Textos estáticos (data-i18n / data-i18n-attr / data-bind)
    * ------------------------------------------------------------------ */
-  $$("[data-bind]").forEach((el) => {
-    const v = get(P, el.dataset.bind);
-    if (v != null) el.textContent = v;
-  });
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = tr("meta.title");
+    const d = $('meta[name="description"]');
+    if (d) d.content = tr("meta.desc");
+    $$("[data-i18n]").forEach((el) => { el.textContent = tr(el.dataset.i18n); });
+    $$("[data-i18n-attr]").forEach((el) => {
+      el.dataset.i18nAttr.split(";").forEach((pair) => {
+        const [attr, key] = pair.split(":");
+        if (attr && key) el.setAttribute(attr.trim(), tr(key.trim()));
+      });
+    });
+    $$("[data-bind]").forEach((el) => {
+      const v = L(get(P, el.dataset.bind));
+      if (v != null) el.textContent = v;
+    });
+    $$("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  }
   $$("[data-link]").forEach((el) => { el.href = P.links[el.dataset.link] || "#"; });
   $$("[data-modkey]").forEach((el) => { el.textContent = isMac ? "⌘" : "Ctrl"; });
   $("#year").textContent = new Date().getFullYear();
 
   /* Hora local (la usa el comando de consola remote --availability) */
-  const clockFmt = new Intl.DateTimeFormat("es-BO", { timeZone: P.timezone, hour: "2-digit", minute: "2-digit", hour12: false });
+  const clockFmt = () => new Intl.DateTimeFormat(lang === "es" ? "es-BO" : "en-US",
+    { timeZone: P.timezone, hour: "2-digit", minute: "2-digit", hour12: false });
 
   /* ------------------------------------------------------------------ *
    * Toast + clipboard
@@ -68,26 +114,28 @@
       try { document.execCommand("copy"); } catch (__) {}
       ta.remove();
     }
-    toast(`email copiado · ${email}`);
+    toast(tr("copy.toast", email));
   }
   $$("[data-copy-email]").forEach((b) => b.addEventListener("click", async () => {
     await copyEmail();
     const label = $("[data-copy-label]", b);
     if (!label) return;
     b.classList.add("is-copied");
-    label.textContent = "copiado";
+    label.textContent = tr("copy.done");
     clearTimeout(b._t);
-    b._t = setTimeout(() => { b.classList.remove("is-copied"); label.textContent = "copy email"; }, 2000);
+    b._t = setTimeout(() => { b.classList.remove("is-copied"); label.textContent = tr("copy.label"); }, 2000);
   }));
 
   const chip = (t, extra = "") =>
     `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="false" ${extra}>${esc(tagLabel(t))}</button>`;
 
   /* ------------------------------------------------------------------ *
-   * Render: métricas, experiencia, proyectos, stack
+   * Métricas
    * ------------------------------------------------------------------ */
-  $("#metrics").innerHTML = P.hero.metrics.map((m) =>
-    `<li><div class="metric__value">${esc(m.value)}</div><div class="metric__label">${esc(m.label)}</div></li>`).join("");
+  function renderMetrics() {
+    $("#metrics").innerHTML = P.hero.metrics.map((m) =>
+      `<li><div class="metric__value">${esc(m.value)}</div><div class="metric__label">${esc(L(m.label))}</div></li>`).join("");
+  }
 
   /* ------------------------------------------------------------------ *
    * Consola API del hero: GET /api/v1/aboutme/
@@ -111,21 +159,22 @@
         });
 
   function apiRespond() {
-    const body = JSON.stringify(P.aboutme);
+    const data = deepL(P.aboutme);
+    const body = JSON.stringify(data);
+    const size = new Blob([body]).size;
     const ms = 24 + Math.round(Math.random() * 40);
-    const kb = (new Blob([body]).size / 1024).toFixed(1);
-    $("#api-response").innerHTML = highlightJSON(P.aboutme);
+    $("#api-response").innerHTML = highlightJSON(data);
     $("#api-headers").innerHTML = [
       ["HTTP/1.1", "200 OK"],
       ["content-type", "application/json; charset=utf-8"],
-      ["content-length", new Blob([body]).size],
+      ["content-language", lang],
+      ["content-length", size],
       ["cache-control", "no-store"],
       ["x-timezone", P.timezone],
       ["x-availability", "open-to-remote"],
       ["x-powered-by", "vanilla-js"]
     ].map(([k, v]) => `<span class="h-name">${esc(k)}${k.startsWith("HTTP") ? "" : ":"}</span> ${esc(v)}`).join("\n");
-    $("#api-time").textContent = `${ms} ms · ${kb} KB`;
-    return ms;
+    $("#api-time").textContent = `${ms} ms · ${(size / 1024).toFixed(1)} KB`;
   }
 
   function apiSend() {
@@ -152,7 +201,6 @@
     });
   }
 
-  apiRespond();
   $("#api-send").addEventListener("click", apiSend);
   api.addEventListener("click", (e) => {
     const t = e.target.closest(".api__tab");
@@ -166,30 +214,33 @@
     }
   });
 
+  /* ------------------------------------------------------------------ *
+   * Render: experiencia, proyectos, stack, CV
+   * ------------------------------------------------------------------ */
   function renderExperience() {
     const [lead, ...rest] = P.experience;
     const total = (lead.team || []).reduce((s, t) => s + t.share, 0);
     const card = (e, cls) => `
       <article class="card exp ${cls}" data-tags="${esc(e.tags.join(" "))}" id="exp-${esc(e.id)}">
         <div class="exp__head">
-          <h3 class="exp__role">${esc(e.role)}</h3>
-          <span class="exp__meta mono">${esc(e.period)}</span>
+          <h3 class="exp__role">${esc(L(e.role))}</h3>
+          <span class="exp__meta mono">${esc(L(e.period))}</span>
         </div>
-        <p class="exp__summary">${esc(e.summary)}</p>
-        <ul class="exp__points">${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+        <p class="exp__summary">${esc(L(e.summary))}</p>
+        <ul class="exp__points">${e.points.map((p) => `<li>${esc(L(p))}</li>`).join("")}</ul>
         <div class="chips">${e.tags.map((t) => chip(t)).join("")}</div>
       </article>`;
     const team = lead.team ? `
-      <aside class="card exp exp--team" aria-label="Composición del equipo coordinado">
+      <aside class="card exp exp--team" aria-label="${esc(tr("team.aria"))}">
         <p class="eyebrow mono">team.topology</p>
         <div class="team">
           ${lead.team.map((t) => `
             <div class="team__row">
-              <span>${esc(t.area)}</span><span class="mono muted">${t.share}</span>
+              <span>${esc(L(t.area))}</span><span class="mono muted">${t.share}</span>
               <div class="team__bar" aria-hidden="true"><span style="width:${(t.share / total) * 100}%"></span></div>
             </div>`).join("")}
         </div>
-        <p class="team__total mono">≈ ${total} personas · distribución aproximada</p>
+        <p class="team__total mono">${esc(tr("team.total", total))}</p>
       </aside>` : "";
     $("#experience").innerHTML = card(lead, "exp--lead") + team + rest.map((e) => card(e, "exp--wide")).join("");
   }
@@ -205,19 +256,22 @@
   }
 
   function renderProjects() {
-    $("#projects").innerHTML = P.projects.map((p) => `
+    $("#projects").innerHTML = P.projects.map((p) => {
+      const title = L(p.title);
+      return `
       <article class="card project ${p.featured ? "project--featured" : "project--regular"}" data-tags="${esc(p.tags.join(" "))}" data-project="${esc(p.id)}">
         <p class="project__kicker mono">${esc(p.kicker)}</p>
-        <h3 class="project__title">${esc(p.title)}</h3>
-        <p class="project__summary">${esc(p.summary)}</p>
+        <h3 class="project__title">${esc(title)}</h3>
+        <p class="project__summary">${esc(L(p.summary))}</p>
         <div class="project__mini">${miniMap(p)}</div>
         <div class="chips">${p.tags.slice(0, 8).map((t) => chip(t)).join("")}${p.tags.length > 8 ? `<span class="chip">+${p.tags.length - 8}</span>` : ""}</div>
         <div class="project__foot">
-          <span class="mono muted" style="font-size:11.5px">${p.nodes.length} nodos · ${p.adrs.length} ADRs</span>
-          ${p.repo ? `<a class="project__repo mono" href="${esc(p.repo)}" target="_blank" rel="noopener" aria-label="Repositorio de ${esc(p.title)} en GitHub">github ↗</a>` : ""}
-          <button type="button" class="project__open" data-inspect="${esc(p.id)}" aria-label="Inspeccionar arquitectura de ${esc(p.title)}">inspect →</button>
+          <span class="mono muted" style="font-size:11.5px">${esc(tr("proj.meta", p.nodes.length, p.adrs.length))}</span>
+          ${p.repo ? `<a class="project__repo mono" href="${esc(p.repo)}" target="_blank" rel="noopener" aria-label="${esc(tr("proj.repoAria", title))}">github ↗</a>` : ""}
+          <button type="button" class="project__open" data-inspect="${esc(p.id)}" aria-label="${esc(tr("proj.inspectAria", title))}">inspect →</button>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
   }
 
   function renderStack() {
@@ -225,14 +279,69 @@
       P.projects.filter((p) => p.tags.includes(t)).length + P.experience.filter((e) => e.tags.includes(t)).length;
     $("#stack-matrix").innerHTML = P.stack.map((g) => `
       <div class="card stack-group">
-        <h3 class="stack-group__title"><span>${esc(g.group)}</span><span>${g.items.length}</span></h3>
-        <div class="chips">${g.items.map((t) => chip(t, `title="Usado en ${usage(t)} bloque(s)"`)).join("")}</div>
+        <h3 class="stack-group__title"><span>${esc(L(g.group))}</span><span>${g.items.length}</span></h3>
+        <div class="chips">${g.items.map((t) => chip(t, `title="${esc(tr("stack.usage", usage(t)))}"`)).join("")}</div>
       </div>`).join("");
   }
 
-  renderExperience();
-  renderProjects();
-  renderStack();
+  function renderCV() {
+    const c = P.cv[lang];
+    const doc = $("#cv-doc");
+    const sec = (key, body) => `<section class="cv__sec"><h4 class="cv__h mono">${esc(tr(key))}</h4>${body}</section>`;
+    const pairs = (rows) => `<ul class="cv__pairs">${rows.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join("")}</ul>`;
+    const jobs = c.jobs.map((j) => `
+      <div class="cv__job">
+        <div class="cv__job-head">
+          <h5 class="cv__role">${esc(j.role)} <span class="cv__company">| ${esc(j.company)}</span></h5>
+          <span class="cv__period mono">${esc(j.period)}</span>
+        </div>
+        <p class="cv__tech"><em>${esc(tr("cv.tech"))}:</em> ${esc(j.tech)}</p>
+        ${j.legacy ? `<p class="cv__tech"><em>${esc(tr("cv.legacy"))}:</em> ${esc(j.legacy)}</p>` : ""}
+        <ul class="cv__bullets">${j.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+      </div>`).join("");
+    const site = location.host || "stragari02.github.io";
+    doc.innerHTML = `
+      <header class="cv__head">
+        <div>
+          <h3 class="cv__name">${esc(P.name)}</h3>
+          <p class="cv__title mono">${esc(c.title)}</p>
+        </div>
+        <ul class="cv__contact mono">
+          <li>${esc(c.location)}</li>
+          <li><a href="mailto:${esc(P.links.email)}">${esc(P.links.email)}</a></li>
+          <li><a href="${esc(P.links.linkedin)}" target="_blank" rel="noopener">linkedin.com/in/ariel-erick-arteaga</a></li>
+          <li><a href="${esc(P.links.github)}" target="_blank" rel="noopener">github.com/stragari02</a></li>
+        </ul>
+      </header>
+      <div class="cv__grid">
+        <div class="cv__main">
+          ${sec("cv.summary", `<p class="cv__summary">${esc(c.summary)}</p>`)}
+          ${sec("cv.experience", jobs)}
+        </div>
+        <aside class="cv__side">
+          ${sec("cv.skills", pairs(c.skills))}
+          ${sec("cv.education", `<ul class="cv__list">${c.education.map(([d, w]) => `<li><strong>${esc(d)}</strong><span>${esc(w)}</span></li>`).join("")}</ul>`)}
+          ${sec("cv.certs", `<ul class="cv__list">${c.certs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)}
+          ${sec("cv.extra", pairs(c.extra))}
+          ${sec("cv.languages", pairs(c.languages))}
+          <a class="btn btn--primary btn--sm mono cv__download" href="${esc(P.links.cv)}" download="${esc(cvFile)}" type="application/pdf">↓ ${esc(tr("cv.pdf"))}</a>
+          <p class="cv__note mono muted">${esc(site)}</p>
+        </aside>
+      </div>
+      <div class="cv__fade" aria-hidden="true"></div>
+      <button type="button" class="btn btn--ghost btn--sm mono cv__toggle" data-cv-toggle aria-expanded="${!doc.classList.contains("is-collapsed")}" aria-controls="cv-doc">
+        ${esc(tr(doc.classList.contains("is-collapsed") ? "cv.expand" : "cv.collapse"))}
+      </button>`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cv-toggle]");
+    if (!b) return;
+    const doc = $("#cv-doc");
+    const collapsed = doc.classList.toggle("is-collapsed");
+    b.setAttribute("aria-expanded", String(!collapsed));
+    b.textContent = tr(collapsed ? "cv.expand" : "cv.collapse");
+    if (collapsed) doc.scrollIntoView({ block: "start" });
+  });
 
   /* ------------------------------------------------------------------ *
    * Filtro cruzado
@@ -255,7 +364,7 @@
     bar.hidden = !activeFilter;
     if (activeFilter) {
       $("#filter-label").textContent = tagLabel(activeFilter);
-      $("#filter-count").textContent = `${projects} proyecto(s) · ${blocks} bloque(s) de experiencia`;
+      $("#filter-count").textContent = tr("filter.count", projects, blocks);
       if (scroll) $("#proyectos").scrollIntoView();
     }
     return { projects, blocks };
@@ -268,7 +377,7 @@
       // Dentro del drawer: cerrar y filtrar la página.
       if (c.closest("#drawer")) { closeDrawer(); setFilter(c.dataset.tag, { scroll: true }); return; }
       const r = setFilter(c.dataset.tag);
-      if (activeFilter) toast(`${tagLabel(activeFilter)} · ${r.projects} proyecto(s), ${r.blocks} bloque(s)`);
+      if (activeFilter) toast(tr("filter.toast", tagLabel(activeFilter), r.projects, r.blocks));
       return;
     }
     if (e.target.closest("[data-clear-filter]")) { setFilter(null); return; }
@@ -294,11 +403,44 @@
   const drawer = $("#drawer");
   let drawerReturn = null;
   let currentProject = null;
+  let currentNode = null;
 
   const kindLabel = {
     frontend: "frontend", service: "service", broker: "event-broker", data: "persistence", core: "domain-core", infra: "platform",
     "ui-state": "ui-state", cli: "cli", tooling: "tooling", planned: "planned"
   };
+
+  /* Pinta el contenido del drawer para el proyecto actual (también al cambiar de idioma). */
+  function fillDrawer(p) {
+    $("#drawer-kicker").textContent = p.kicker;
+    $("#drawer-title").textContent = L(p.title);
+    $("#drawer-summary").textContent = L(p.summary);
+    const repo = $("#drawer-repo");
+    repo.hidden = !p.repo;
+    if (p.repo) { repo.href = p.repo; repo.textContent = `${p.repo.replace("https://", "")} ↗`; }
+
+    const lines = p.edges.map(([a, b]) => {
+      const A = p.nodes.find((n) => n.id === a), B = p.nodes.find((n) => n.id === b);
+      return `<line data-edge="${a} ${b}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" vector-effect="non-scaling-stroke"/>`;
+    }).join("");
+    $("#archmap").innerHTML = `<div class="archmap__stage"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>` +
+      p.nodes.map((n) => `
+        <button type="button" class="node" data-node="${esc(n.id)}" aria-pressed="false" style="left:${n.x}%;top:${n.y}%">
+          <span class="node__kind">${esc(kindLabel[n.kind] || n.kind)}</span>${esc(L(n.label))}
+        </button>`).join("") + `</div>`;
+
+    $("#adr-list").innerHTML = p.adrs.map((a) => `
+      <li class="adr">
+        <h3 class="adr__title">${esc(L(a.title))}</h3>
+        <dl>
+          <div><dt>${esc(tr("adr.problem"))}</dt><dd>${esc(L(a.problem))}</dd></div>
+          <div><dt>${esc(tr("adr.rejected"))}</dt><dd class="adr__rejected">${esc(L(a.rejected))}</dd></div>
+          <div><dt>${esc(tr("adr.why"))}</dt><dd>${esc(L(a.why))}</dd></div>
+        </dl>
+      </li>`).join("");
+
+    $("#drawer-tags").innerHTML = p.tags.map((t) => chip(t)).join("");
+  }
 
   function openDrawer(id, returnTo) {
     const p = P.projects.find((x) => x.id === id);
@@ -306,41 +448,13 @@
     closePalette();
     currentProject = p;
     drawerReturn = returnTo || document.activeElement;
-    $("#drawer-kicker").textContent = p.kicker;
-    $("#drawer-title").textContent = p.title;
-    $("#drawer-summary").textContent = p.summary;
-    const repo = $("#drawer-repo");
-    repo.hidden = !p.repo;
-    if (p.repo) { repo.href = p.repo; repo.textContent = `${p.repo.replace("https://", "")} ↗`; }
-
-    const map = $("#archmap");
-    const lines = p.edges.map(([a, b]) => {
-      const A = p.nodes.find((n) => n.id === a), B = p.nodes.find((n) => n.id === b);
-      return `<line data-edge="${a} ${b}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" vector-effect="non-scaling-stroke"/>`;
-    }).join("");
-    map.innerHTML = `<div class="archmap__stage"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>` +
-      p.nodes.map((n) => `
-        <button type="button" class="node" data-node="${esc(n.id)}" aria-pressed="false" style="left:${n.x}%;top:${n.y}%">
-          <span class="node__kind">${esc(kindLabel[n.kind] || n.kind)}</span>${esc(n.label)}
-        </button>`).join("") + `</div>`;
-
-    $("#adr-list").innerHTML = p.adrs.map((a) => `
-      <li class="adr">
-        <h3 class="adr__title">${esc(a.title)}</h3>
-        <dl>
-          <div><dt>problema</dt><dd>${esc(a.problem)}</dd></div>
-          <div><dt>alternativa descartada</dt><dd class="adr__rejected">${esc(a.rejected)}</dd></div>
-          <div><dt>decisión y trade-off</dt><dd>${esc(a.why)}</dd></div>
-        </dl>
-      </li>`).join("");
-
-    $("#drawer-tags").innerHTML = p.tags.map((t) => chip(t)).join("");
+    fillDrawer(p);
     selectTab("map");
     selectNode(p.nodes[0].id);
     drawer.hidden = false;
     document.body.classList.add("is-locked");
     $("[data-close-drawer].icon-btn").focus();
-    history.replaceState(null, "", `#inspect/${p.id}`);
+    history.replaceState(null, "", `${location.search}#inspect/${p.id}`);
   }
 
   function closeDrawer() {
@@ -354,16 +468,17 @@
   function selectNode(id) {
     const p = currentProject;
     const n = p.nodes.find((x) => x.id === id);
+    currentNode = id;
     $$(".node", drawer).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.node === id)));
     $$("line[data-edge]", drawer).forEach((l) => l.classList.toggle("is-active", l.dataset.edge.split(" ").includes(id)));
     const links = p.edges.filter((e) => e.includes(id)).map((e) => e[0] === id ? e[1] : e[0])
-      .map((x) => p.nodes.find((n2) => n2.id === x).label);
+      .map((x) => L(p.nodes.find((n2) => n2.id === x).label));
     $("#node-detail").innerHTML = `
-      <h3>${esc(n.label)} <span class="mono muted" style="font-size:11px;font-weight:400">· ${esc(kindLabel[n.kind] || n.kind)}</span></h3>
-      <div class="node-detail__row"><span class="node-detail__label">responsabilidad</span>${esc(n.role)}</div>
-      <div class="node-detail__row"><span class="node-detail__label">protocolos</span><div class="chips">${n.protocols.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></div>
-      <div class="node-detail__row"><span class="node-detail__label">conecta con</span><span class="mono" style="font-size:12.5px">${links.map(esc).join(" · ") || "—"}</span></div>
-      <div class="node-detail__row"><span class="node-detail__label">decisión técnica</span><p class="node-detail__decision">${esc(n.decision)}</p></div>`;
+      <h3>${esc(L(n.label))} <span class="mono muted" style="font-size:11px;font-weight:400">· ${esc(kindLabel[n.kind] || n.kind)}</span></h3>
+      <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.role"))}</span>${esc(L(n.role))}</div>
+      <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.protocols"))}</span><div class="chips">${n.protocols.map((x) => `<span class="chip">${esc(L(x))}</span>`).join("")}</div></div>
+      <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.links"))}</span><span class="mono" style="font-size:12.5px">${links.map(esc).join(" · ") || "—"}</span></div>
+      <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.decision"))}</span><p class="node-detail__decision">${esc(L(n.decision))}</p></div>`;
   }
 
   function selectTab(which) {
@@ -410,42 +525,46 @@
 
   function commands() {
     const sections = [
-      ["Sobre mí (whoami)", "#whoami", "whoami about sobre mi inicio home"],
-      ["Casos de estudio", "#proyectos", "proyectos projects"],
-      ["Trayectoria y liderazgo", "#trayectoria", "experiencia experience leadership scrum tech lead"],
-      ["Matriz de stack", "#stack", "stack tecnologias skills"],
-      ["Contacto", "#contacto", "contact consola console email"]
-    ].map(([label, id, kw]) => ({ group: "Navegar", icon: "#", label, kw, hint: id, run: goto(id) }));
+      ["pg.about", "#whoami", "whoami about sobre mi inicio home"],
+      ["pg.projects", "#proyectos", "proyectos projects case studies"],
+      ["pg.experience", "#trayectoria", "experiencia trayectoria experience leadership scrum tech lead"],
+      ["pg.stack", "#stack", "stack tecnologias skills"],
+      ["pg.cv", "#cv", "cv resume résumé curriculum"],
+      ["pg.contact", "#contacto", "contact contacto consola console email"]
+    ].map(([key, id, kw]) => ({ group: tr("pg.nav"), icon: "#", label: tr(key), kw, hint: id, run: goto(id) }));
 
     const projects = P.projects.map((p) => ({
-      group: "Inspeccionar proyecto", icon: "◇", label: p.title, kw: `${p.kicker} ${p.tags.join(" ")} inspect`,
+      group: tr("pg.inspect"), icon: "◇", label: L(p.title), kw: `${p.kicker} ${p.tags.join(" ")} inspect`,
       hint: "inspect", run: () => openDrawer(p.id)
     }));
 
     const filterTags = Array.from(new Set(P.stack.flatMap((g) => g.items)));
     const filters = filterTags.map((t) => ({
-      group: "Filtrar por tecnología", icon: "⌥", label: `filter: ${tagLabel(t)}`, kw: `${t} filtrar filter`,
+      group: tr("pg.filter"), filter: true, icon: "⌥", label: `filter: ${tagLabel(t)}`, kw: `${t} filtrar filter`,
       hint: t, run: () => { closePalette(); setFilter(t, { scroll: true, toggle: false }); }
     }));
 
+    const other = lang === "en" ? "es" : "en";
     const actions = [
-      { label: "Copiar email", kw: "email correo copy contact", hint: P.links.email, icon: "@", run: () => { closePalette(); copyEmail(); } },
-      { label: "Abrir GitHub", kw: "github repos", hint: "↗", icon: "↗", run: () => { closePalette(); window.open(P.links.github, "_blank", "noopener"); } },
-      { label: "Abrir LinkedIn", kw: "linkedin", hint: "↗", icon: "↗", run: () => { closePalette(); window.open(P.links.linkedin, "_blank", "noopener"); } },
-      { label: "Ver CV (PDF)", kw: "cv resume curriculum", hint: "↗", icon: "↗", run: () => { closePalette(); window.open(P.links.cv, "_blank", "noopener"); } },
-      { label: "Alternar alto contraste", kw: "contraste contrast accesibilidad a11y modo", hint: "toggle", icon: "◐",
-        run: () => { const on = prefs.toggle("contrast", "high", "normal"); closePalette(); toast(`alto contraste ${on ? "activado" : "desactivado"}`); } },
-      { label: "Alternar modo lectura", kw: "lectura reading tamaño texto font modo", hint: "toggle", icon: "Aa",
-        run: () => { const on = prefs.toggle("reading", "relaxed", "default"); closePalette(); toast(`modo lectura ${on ? "activado" : "desactivado"}`); } },
-      { label: "Limpiar filtro", kw: "clear reset limpiar", hint: "", icon: "×", run: () => { closePalette(); setFilter(null); } }
-    ].map((a) => ({ group: "Acciones", ...a }));
+      { label: tr("pg.copyEmail"), kw: "email correo copy contact", hint: P.links.email, icon: "@", run: () => { closePalette(); copyEmail(); } },
+      { label: tr("pg.lang"), kw: "language idioma lang english español spanish ingles", hint: other.toUpperCase(), icon: "⇄",
+        run: () => { closePalette(); setLang(other); toast(tr("toast.lang")); } },
+      { label: tr("pg.download"), kw: "cv resume résumé curriculum pdf download descargar", hint: "PDF", icon: "↓", run: () => { closePalette(); downloadCV(); } },
+      { label: tr("pg.github"), kw: "github repos", hint: "↗", icon: "↗", run: () => { closePalette(); window.open(P.links.github, "_blank", "noopener"); } },
+      { label: tr("pg.linkedin"), kw: "linkedin", hint: "↗", icon: "↗", run: () => { closePalette(); window.open(P.links.linkedin, "_blank", "noopener"); } },
+      { label: tr("pg.contrast"), kw: "contraste contrast accesibilidad a11y modo", hint: "toggle", icon: "◐",
+        run: () => { const on = prefs.toggle("contrast", "high", "normal"); closePalette(); toast(tr("toast.contrast", on)); } },
+      { label: tr("pg.reading"), kw: "lectura reading tamaño texto font modo", hint: "toggle", icon: "Aa",
+        run: () => { const on = prefs.toggle("reading", "relaxed", "default"); closePalette(); toast(tr("toast.reading", on)); } },
+      { label: tr("pg.clear"), kw: "clear reset limpiar", hint: "", icon: "×", run: () => { closePalette(); setFilter(null); } }
+    ].map((a) => ({ group: tr("pg.actions"), ...a }));
 
     return [...sections, ...projects, ...actions, ...filters];
   }
-  const ALL = commands();
+  let ALL = [];
 
   function score(item, q) {
-    if (!q) return item.group === "Filtrar por tecnología" ? 0 : 1;
+    if (!q) return item.filter ? 0 : 1;
     const hay = `${item.label} ${item.kw}`.toLowerCase();
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     let s = 0;
@@ -464,7 +583,7 @@
     if (!q) pItems = pItems.slice(0, 16);
     pIndex = Math.min(pIndex, Math.max(pItems.length - 1, 0));
     if (!pItems.length) {
-      pList.innerHTML = `<li class="palette__empty">Sin resultados para “${esc(q)}”. Prueba <span class="mono">angular</span>, <span class="mono">kafka</span> o <span class="mono">email</span>.</li>`;
+      pList.innerHTML = `<li class="palette__empty">${tr("pg.empty", esc(q))}</li>`;
       pInput.removeAttribute("aria-activedescendant");
       return;
     }
@@ -552,39 +671,40 @@
   const leadExp = P.experience.find((x) => x.id === "tech-lead");
   const CMDS = {
     help: () => [
-      "comandos disponibles:",
+      tr("c.help"),
       ...Object.keys(CMDS).filter((k) => k !== "help").map((k) => `  <span class="key">${k}</span>`),
-      "  <span class=\"key\">filter &lt;tag&gt;</span>   · ej. filter kafka",
-      "  <span class=\"key\">inspect &lt;id&gt;</span>   · ej. inspect collab-editor",
+      `  <span class="key">filter &lt;tag&gt;</span>   · ${esc(tr("c.filterEx"))}`,
+      `  <span class="key">inspect &lt;id&gt;</span>   · ${esc(tr("c.inspectEx"))}`,
+      `  <span class="key">lang &lt;en|es&gt;</span>   · ${esc(tr("c.langEx"))}`,
       "  <span class=\"key\">clear</span>"
     ].join("\n"),
     "about --role": () =>
-      `<span class="key">${esc(P.name)}</span>\n${esc(P.role)}\n${esc(P.hero.bio)}`,
+      `<span class="key">${esc(P.name)}</span>\n${esc(P.role)}\n${esc(L(P.hero.bio))}`,
     "experience --leadership": () => [
-      `<span class="key">${esc(leadExp.role)}</span> · ${esc(leadExp.period)}`,
-      esc(leadExp.summary),
-      ...leadExp.team.map((t) => `  ${esc(t.area.padEnd(16, " "))} ${"█".repeat(t.share)} ${t.share}`),
-      ...leadExp.points.map((p) => `  › ${esc(p)}`)
+      `<span class="key">${esc(L(leadExp.role))}</span> · ${esc(L(leadExp.period))}`,
+      esc(L(leadExp.summary)),
+      ...leadExp.team.map((t) => `  ${esc(L(t.area).padEnd(16, " "))} ${"█".repeat(t.share)} ${t.share}`),
+      ...leadExp.points.map((p) => `  › ${esc(L(p))}`)
     ].join("\n"),
     "stack --core": () => P.stack.map((g) =>
-      `<span class="key">${esc(g.group.toLowerCase())}</span>\n  ${g.items.map((t) => esc(tagLabel(t))).join(" · ")}`).join("\n"),
+      `<span class="key">${esc(L(g.group).toLowerCase())}</span>\n  ${g.items.map((t) => esc(tagLabel(t))).join(" · ")}`).join("\n"),
     "remote --availability": () => [
-      `status    <span class="ok">● ${esc(P.availability)}</span>`,
+      `status    <span class="ok">● ${esc(L(P.availability))}</span>`,
       `location  ${esc(P.location)}`,
-      `timezone  ${esc(P.tzLabel)} · hora local ${clockFmt.format(new Date())}`,
-      "modality  100% remoto · LATAM e internacional",
+      `timezone  ${esc(P.tzLabel)} · ${esc(tr("c.localTime"))} ${clockFmt().format(new Date())}`,
+      `modality  ${esc(tr("c.modality"))}`,
       "roles     Senior Fullstack Engineer · Technical Lead · Backend/Frontend Architect"
     ].join("\n"),
     projects: () => P.projects.map((p) =>
-      `  <span class="key">${esc(p.id.padEnd(16, " "))}</span> ${esc(p.title)}`).join("\n") + "\n→ inspect <id> para abrir el inspector",
+      `  <span class="key">${esc(p.id.padEnd(16, " "))}</span> ${esc(L(p.title))}`).join("\n") + `\n${esc(tr("c.projectsHint"))}`,
+    cv: () => { setTimeout(() => $("#cv").scrollIntoView(), 250); return esc(tr("c.cv")); },
     contact: () => [
       `email     <a href="mailto:${esc(P.links.email)}">${esc(P.links.email)}</a>`,
       `linkedin  <a href="${esc(P.links.linkedin)}" target="_blank" rel="noopener">${esc(P.links.linkedin)}</a>`,
-      `github    <a href="${esc(P.links.github)}" target="_blank" rel="noopener">${esc(P.links.github)}</a>`,
-      `cv        <a href="${esc(P.links.cv)}" target="_blank" rel="noopener">${esc(P.links.cv)}</a>`
+      `github    <a href="${esc(P.links.github)}" target="_blank" rel="noopener">${esc(P.links.github)}</a>`
     ].join("\n")
   };
-  const SUGGESTED = ["about --role", "experience --leadership", "stack --core", "remote --availability", "projects", "contact"];
+  const SUGGESTED = ["about --role", "experience --leadership", "stack --core", "remote --availability", "projects", "cv", "contact"];
 
   function print(cmd, html) {
     out.insertAdjacentHTML("beforeend",
@@ -601,20 +721,25 @@
     const [head, arg] = cmd.split(" ");
     if (head === "filter" && arg) {
       const tag = arg.toLowerCase();
-      if (!P.tags[tag]) { print(cmd, `tag desconocido: ${esc(arg)}\ndisponibles: ${Object.keys(P.tags).map(esc).join(", ")}`); return; }
+      if (!P.tags[tag]) { print(cmd, tr("c.unknownTag", esc(arg), Object.keys(P.tags).map(esc).join(", "))); return; }
       const r = setFilter(tag, { toggle: false });
-      print(cmd, `<span class="ok">✓</span> ${esc(tagLabel(tag))}: ${r.projects} proyecto(s), ${r.blocks} bloque(s) resaltados`);
+      print(cmd, `<span class="ok">✓</span> ${tr("c.filtered", esc(tagLabel(tag)), r.projects, r.blocks)}`);
       return;
     }
     if (head === "inspect" && arg) {
       const p = P.projects.find((x) => x.id === arg);
-      if (!p) { print(cmd, `proyecto no encontrado. usa <span class="key">projects</span> para listar ids.`); return; }
-      print(cmd, `abriendo inspector · ${esc(p.title)}`);
+      if (!p) { print(cmd, tr("c.noProject")); return; }
+      print(cmd, esc(tr("c.opening", L(p.title))));
       openDrawer(p.id, cInput);
       return;
     }
+    if (head === "lang" && LANGS.includes((arg || "").toLowerCase())) {
+      setLang(arg.toLowerCase());
+      print(cmd, `<span class="ok">✓</span> ${esc(tr("c.lang"))}`);
+      return;
+    }
     if (head === "contact" || head === "email") { print(cmd, CMDS.contact()); return; }
-    print(cmd, `comando no reconocido: ${esc(cmd)} · escribe <span class="key">help</span>`);
+    print(cmd, tr("c.unknown", esc(cmd)));
   }
 
   $("#console-chips").innerHTML = SUGGESTED.map((c) =>
@@ -632,11 +757,47 @@
     if (e.key === "ArrowUp" && history_.length) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); cInput.value = history_[hIdx]; }
     else if (e.key === "ArrowDown" && history_.length) { e.preventDefault(); hIdx = Math.min(history_.length, hIdx + 1); cInput.value = history_[hIdx] || ""; }
     else if (e.key === "Tab" && cInput.value) {
-      const m = [...Object.keys(CMDS), "filter ", "inspect ", "clear"].find((k) => k.startsWith(cInput.value));
+      const m = [...Object.keys(CMDS), "filter ", "inspect ", "lang ", "clear"].find((k) => k.startsWith(cInput.value));
       if (m) { e.preventDefault(); cInput.value = m; }
     }
   });
-  print(null, `Consola de perfil. Pulsa un comando o escribe <span class="key">help</span>.`);
+
+  /* ------------------------------------------------------------------ *
+   * Render completo + cambio de idioma
+   * ------------------------------------------------------------------ */
+  function renderAll() {
+    applyStatic();
+    renderMetrics();
+    apiRespond();
+    renderExperience();
+    renderProjects();
+    renderStack();
+    renderCV();
+    ALL = commands();
+    if (activeFilter) setFilter(activeFilter, { toggle: false });
+    if (!palette.hidden) renderPalette();
+    if (!drawer.hidden && currentProject) {
+      const tab = $("#tab-adr").getAttribute("aria-selected") === "true" ? "adr" : "map";
+      fillDrawer(currentProject);
+      selectNode(currentNode || currentProject.nodes[0].id);
+      selectTab(tab);
+    }
+  }
+
+  function setLang(next) {
+    if (!LANGS.includes(next) || next === lang) return;
+    lang = next;
+    try { localStorage.setItem("pref.lang", lang); } catch (_) {}
+    // Si la URL trae ?lang=, se actualiza para que un enlace copiado conserve el idioma.
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) { url.searchParams.set("lang", lang); history.replaceState(null, "", url); }
+    renderAll();
+  }
+
+  $$("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+  renderAll();
+  print(null, tr("c.welcome"));
 
   /* ------------------------------------------------------------------ *
    * Deep link: #inspect/<id>
