@@ -110,8 +110,8 @@ kbd { font-size: 0.6875rem; padding: 2px 6px; border: 1px solid var(--border-str
 .statusbar {
   position: sticky; top: 0; z-index: 40;
   background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  backdrop-filter: saturate(150%) blur(11px);
+  -webkit-backdrop-filter: saturate(150%) blur(11px);
   border-bottom: 1px solid var(--border);
 }
 .statusbar__inner {
@@ -505,10 +505,10 @@ dialog:modal { overscroll-behavior: contain; }
    cristal, esquinas tipo HUD, retícula de fondo y líneas de datos.
    ========================================================================== */
 :root {
-  --glass: rgba(17, 17, 21, .52);
-  --glass-strong: rgba(14, 14, 18, .78);
-  --glass-border: rgba(255, 255, 255, .075);
-  --glass-hi: rgba(255, 255, 255, .06);
+  --glass: rgba(17, 17, 21, .47);
+  --glass-strong: rgba(14, 14, 18, .70);
+  --glass-border: rgba(255, 255, 255, .083);
+  --glass-hi: rgba(255, 255, 255, .066);
   --hud: rgba(16, 185, 129, .38);
   --hud-faint: rgba(16, 185, 129, .14);
   --corner: rgba(255, 255, 255, .24);
@@ -539,7 +539,7 @@ body::after {
 
 /* Status bar de cristal con línea de datos inferior */
 .statusbar {
-  background: rgba(9, 9, 11, .55);
+  background: rgba(9, 9, 11, .50);
   border-bottom-color: var(--glass-border);
 }
 .statusbar::after {
@@ -555,8 +555,8 @@ body::after {
    cada frame de scroll. El blur real queda sólo en capas flotantes. */
 .card {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .01) 40%),
-    rgba(15, 15, 19, .74);
+    linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .011) 40%),
+    rgba(15, 15, 19, .67);
   border-color: var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-hi), 0 6px 20px rgba(0, 0, 0, .28);
 }
@@ -575,6 +575,23 @@ body::after {
   transition: opacity .2s var(--ease);
 }
 .card:hover::before, .card:focus-within::before { --c: var(--ok); }
+/* Destello de luz transversal sobre el cristal al pasar el ratón (izquierda → derecha).
+   Una banda diagonal en un fondo 250% de ancho; animar background-position no
+   requiere overflow: hidden. Al salir vuelve sin transición (sin barrido inverso). */
+@media (hover: hover) {
+  .card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg,
+      transparent 40%, rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, .16) 49.5%,
+      rgba(16, 185, 129, .12) 50.5%, rgba(255, 255, 255, .06) 55%, transparent 60%)
+      100% 0 / 250% 100% no-repeat;
+    opacity: 0;
+  }
+  .card:hover::after {
+    background-position: 0 0; opacity: 1;
+    transition: background-position 2.5s var(--ease), opacity .2s;
+  }
+}
 .project:hover, .stack-group:hover, .exp:hover {
   border-color: var(--hud-faint);
   box-shadow: inset 0 1px 0 var(--glass-hi), 0 6px 20px rgba(0, 0, 0, .28), 0 0 0 1px var(--hud-faint);
@@ -616,7 +633,7 @@ body::after {
   box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 1px var(--hud-faint), 0 0 36px rgba(16, 185, 129, .12);
 }
 .is-filtering [data-tags].is-match::before { --c: var(--ok); }
-.filter-bar { background: rgba(15, 15, 19, .74); border-color: var(--hud-faint); }
+.filter-bar { background: rgba(15, 15, 19, .67); border-color: var(--hud-faint); }
 
 .project__mini { background: rgba(0, 0, 0, .3); border-color: var(--glass-border); }
 .team__bar { background: rgba(255, 255, 255, .05); }
@@ -632,8 +649,8 @@ body::after {
 /* Paleta e inspector de cristal */
 .palette, .drawer {
   background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
   border-color: rgba(255, 255, 255, .1);
 }
 .palette { border-radius: 4px; box-shadow: 0 24px 80px rgba(0, 0, 0, .6), 0 0 0 1px var(--hud-faint), 0 0 60px rgba(16, 185, 129, .08); }
@@ -642,7 +659,18 @@ body::after {
   background: linear-gradient(90deg, transparent, var(--ok), transparent);
 }
 .palette__item[aria-selected="true"] { background: rgba(16, 185, 129, .08); }
-.drawer { border-left-color: var(--hud-faint); box-shadow: -20px 0 60px rgba(0, 0, 0, .5); }
+/* Inspector: mismo cristal que la barra superior (velo 50% + blur 11px) para
+   que la página de detrás se vea desenfocada a través del panel */
+.drawer {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .012) 35%),
+    rgba(9, 9, 11, .5);
+  -webkit-backdrop-filter: saturate(150%) blur(11px);
+  backdrop-filter: saturate(150%) blur(11px);
+  border-left-color: var(--hud-faint);
+  box-shadow: inset 1px 0 0 var(--glass-hi), -20px 0 60px rgba(0, 0, 0, .45);
+}
+.drawer::backdrop { background: rgba(0, 0, 0, .32); }
 .drawer::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
   background: linear-gradient(180deg, transparent, var(--ok) 30%, transparent 70%);
@@ -667,15 +695,19 @@ body::after {
 }
 .node[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--hud-faint), 0 0 20px rgba(16, 185, 129, .25); }
 .node-detail, .adr { background: rgba(0, 0, 0, .28); border-color: var(--glass-border); }
+/* Dentro del inspector, bloques de cristal en vez de cajas oscuras */
+.drawer .node-detail, .drawer .adr { background: rgba(255, 255, 255, .035); box-shadow: inset 0 1px 0 var(--glass-hi); }
+.drawer .archmap { background-color: rgba(0, 0, 0, .18); }
 .adr { border-radius: 4px; border-left: 2px solid rgba(245, 158, 11, .45); }
 
-.toast { background: var(--glass-strong); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: var(--hud-faint); border-radius: 3px; }
-.fab { background: var(--glass-strong); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: var(--hud); color: var(--ok); border-radius: 6px; box-shadow: 0 0 24px rgba(16, 185, 129, .18); }
+.toast { background: var(--glass-strong); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-color: var(--hud-faint); border-radius: 3px; }
+.fab { background: var(--glass-strong); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-color: var(--hud); color: var(--ok); border-radius: 6px; box-shadow: 0 0 24px rgba(16, 185, 129, .18); }
 .footer { border-top-color: var(--glass-border); }
 
 /* Sin backdrop-filter: superficies opacas */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .palette, .drawer, .toast, .fab { background: rgba(17, 17, 21, .96); }
+  .drawer::backdrop { background: rgba(0, 0, 0, .6); }
 }
 
 /* Alto contraste: sin cristal ni efectos para máxima legibilidad */
@@ -687,6 +719,7 @@ body::after {
   background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--border);
 }
 :root[data-contrast="high"] .card { background: var(--surface); border-color: var(--border); }
+:root[data-contrast="high"] .card::after { display: none; }
 
 /* ==========================================================================
    Selector de idioma (EN / ES)
