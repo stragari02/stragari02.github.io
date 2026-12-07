@@ -1,19 +1,33 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- CSP: sólo recursos propios (scripts, estilos y fuentes). GitHub Pages no permite cabeceras, por eso va en <meta>. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Ariel Arteaga · Senior Fullstack Engineer & Technical Lead</title>
   <meta name="description" content="Portfolio of Ariel Erick Arteaga Torrico: Senior Fullstack Engineer and Technical Lead. Modular architecture, microservices, real-time systems and technical leadership. Open to remote roles.">
   <meta name="theme-color" content="#0A0A0C">
   <meta property="og:title" content="Ariel Arteaga · Senior Fullstack Engineer & Technical Lead">
   <meta property="og:description" content="Modular architecture, end-to-end delivery and technical leadership. Open to remote senior roles.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://stragari02.github.io/">
+  <meta property="og:image" content="https://stragari02.github.io/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ariel Arteaga Torrico, Senior Fullstack Engineer and Technical Lead, open to remote senior roles">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://stragari02.github.io/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' fill='%2310B981' text-anchor='middle'%3EAA%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=17">
+  <!-- Fuentes alojadas en el sitio: sin terceros ni conexiones extra. Preload sólo del subconjunto latin (el que usa la página). -->
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css?v=23">
+  <!-- Sube ?v= al publicar cambios para evitar versiones en caché. defer: no bloquean el render y se ejecutan en orden. -->
+  <script src="assets/js/i18n.js?v=23" defer></script>
+  <script src="assets/js/data.js?v=23" defer></script>
+  <script src="assets/js/app.js?v=23" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -27,10 +41,16 @@
         <span data-bind="availability">Open to Remote Senior Roles</span>
       </span>
       <nav class="statusbar__nav" data-i18n-attr="aria-label:nav.aria">
-        <a href="#proyectos" data-i18n="nav.projects">Projects</a>
-        <a href="#trayectoria" data-i18n="nav.experience">Experience</a>
-        <a href="#stack" data-i18n="nav.stack">Stack</a>
-        <a href="#contacto" data-i18n="nav.contact">Contact</a>
+        <!-- En pantallas estrechas la lista pasa a ser un popover (app.js añade el atributo) -->
+        <button type="button" class="nav-toggle" popovertarget="site-nav" data-i18n-attr="aria-label:nav.menu" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <ul class="statusbar__links" id="site-nav">
+          <li><a href="#proyectos" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="#trayectoria" data-i18n="nav.experience">Experience</a></li>
+          <li><a href="#stack" data-i18n="nav.stack">Stack</a></li>
+          <li><a href="#contacto" data-i18n="nav.contact">Contact</a></li>
+        </ul>
       </nav>
       <div class="lang-switch mono" role="group" data-i18n-attr="aria-label:lang.aria">
         <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
@@ -69,7 +89,7 @@
             </button>
           </div>
         </div>
-        <section class="card card--api api" id="api" data-i18n-attr="aria-label:api.aria">
+        <div class="card card--api api" id="api" role="group" data-i18n-attr="aria-label:api.aria">
           <div class="api__bar mono">
             <span class="api__method">GET</span>
             <span class="api__url" title="/api/v1/aboutme/">/api/v1/aboutme/</span>
@@ -77,8 +97,8 @@
           </div>
           <div class="api__meta mono">
             <div class="api__tabs" role="tablist" data-i18n-attr="aria-label:api.tabs">
-              <button role="tab" id="api-tab-response" aria-controls="api-response" aria-selected="true" class="api__tab">Response</button>
-              <button role="tab" id="api-tab-headers" aria-controls="api-headers" aria-selected="false" class="api__tab" tabindex="-1">Headers</button>
+              <button role="tab" id="api-tab-response" aria-selected="true" class="api__tab">Response</button>
+              <button role="tab" id="api-tab-headers" aria-selected="false" class="api__tab" tabindex="-1">Headers</button>
             </div>
             <span class="api__status" id="api-status"><span class="dot dot--ok" aria-hidden="true"></span>200 OK</span>
             <span class="muted" id="api-time"></span>
@@ -87,8 +107,21 @@
             <pre class="api__body mono" id="api-response" role="tabpanel" aria-labelledby="api-tab-response" tabindex="0"></pre>
             <pre class="api__body mono" id="api-headers" role="tabpanel" aria-labelledby="api-tab-headers" tabindex="0" hidden></pre>
           </div>
-        </section>
-        <ul class="card card--metrics" id="metrics" data-i18n-attr="aria-label:metrics.aria"></ul>
+        </div>
+        <!-- Alterna al azar con la consola API: mapa de componentes de un proyecto destacado -->
+        <div class="card card--api heromap" id="heromap" role="group" data-i18n-attr="aria-label:heromap.aria" hidden>
+          <div class="heromap__bar mono">
+            <span>component-map</span>
+            <span class="heromap__project" id="heromap-project"></span>
+          </div>
+          <div class="archmap heromap__map" id="heromap-map"></div>
+          <div class="heromap__foot">
+            <p class="heromap__node" id="heromap-node" aria-live="polite"></p>
+            <button type="button" class="heromap__open mono" id="heromap-open">inspect →</button>
+          </div>
+        </div>
+        <!-- Fila de métricas: ancho completo, debajo de whoami y de la tarjeta derecha -->
+        <ul class="metrics" id="metrics" data-i18n-attr="aria-label:metrics.aria"></ul>
       </div>
     </section>
 
@@ -163,36 +196,31 @@
   <button class="fab mono" type="button" data-open-palette data-i18n-attr="aria-label:fab.aria">⌘K</button>
 
   <!-- Paleta de comandos -->
-  <div class="palette" id="palette" role="dialog" aria-modal="true" data-i18n-attr="aria-label:palette.aria" hidden>
-    <div class="palette__backdrop" data-close-palette></div>
-    <div class="palette__panel">
-      <div class="palette__search">
-        <span class="mono muted" aria-hidden="true">›</span>
-        <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" data-i18n-attr="placeholder:palette.placeholder" spellcheck="false" autocomplete="off">
-        <kbd class="mono">esc</kbd>
-      </div>
-      <ul class="palette__list" id="palette-list" role="listbox"></ul>
-      <div class="palette__foot mono muted"><span data-i18n="palette.nav">↑↓ navigate</span><span data-i18n="palette.run">↵ run</span><span data-i18n="palette.close">esc close</span></div>
+  <dialog class="palette" id="palette" closedby="any" data-i18n-attr="aria-label:palette.aria">
+    <div class="palette__search">
+      <span class="mono muted" aria-hidden="true">›</span>
+      <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" data-i18n-attr="placeholder:palette.placeholder" spellcheck="false" autocomplete="off" autofocus>
+      <kbd class="mono">esc</kbd>
     </div>
-  </div>
+    <ul class="palette__list" id="palette-list" role="listbox"></ul>
+    <div class="palette__foot mono muted"><span data-i18n="palette.nav">↑↓ navigate</span><span data-i18n="palette.run">↵ run</span><span data-i18n="palette.close">esc close</span></div>
+  </dialog>
 
   <!-- Inspector de arquitectura -->
-  <div class="drawer" id="drawer" hidden>
-    <div class="drawer__backdrop" data-close-drawer></div>
-    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <dialog class="drawer" id="drawer" closedby="any" aria-labelledby="drawer-title">
       <header class="drawer__head">
         <div>
           <p class="eyebrow mono" id="drawer-kicker"></p>
           <h2 id="drawer-title"></h2>
         </div>
-        <button type="button" class="icon-btn" data-close-drawer data-i18n-attr="aria-label:drawer.close">×</button>
+        <button type="button" class="icon-btn" data-close-drawer data-i18n-attr="aria-label:drawer.close" autofocus>×</button>
       </header>
       <div class="drawer__body">
         <p id="drawer-summary" class="muted"></p>
         <a id="drawer-repo" class="drawer__repo mono" target="_blank" rel="noopener" hidden></a>
         <div class="tabs" role="tablist" data-i18n-attr="aria-label:drawer.tabs">
-          <button role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true" class="tab mono">component-map</button>
-          <button role="tab" id="tab-adr" aria-controls="panel-adr" aria-selected="false" class="tab mono" tabindex="-1">decision-log</button>
+          <button role="tab" id="tab-map" aria-selected="true" class="tab mono">component-map</button>
+          <button role="tab" id="tab-adr" aria-selected="false" class="tab mono" tabindex="-1">decision-log</button>
         </div>
         <section id="panel-map" role="tabpanel" aria-labelledby="tab-map">
           <div class="archmap" id="archmap"></div>
@@ -203,14 +231,9 @@
         </section>
         <div class="drawer__tags" id="drawer-tags"></div>
       </div>
-    </aside>
-  </div>
+  </dialog>
 
   <div class="toast mono" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Sube ?v= al publicar cambios para evitar versiones en caché -->
-  <script src="assets/js/i18n.js?v=17"></script>
-  <script src="assets/js/data.js?v=17"></script>
-  <script src="assets/js/app.js?v=17"></script>
 </body>
 </html>

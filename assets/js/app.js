@@ -84,6 +84,38 @@
     });
     $$("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   }
+  /* ------------------------------------------------------------------ *
+   * Navegación: popover en pantallas estrechas + sección actual
+   * ------------------------------------------------------------------ */
+  const navList = $("#site-nav");
+  const navBtn = $(".nav-toggle");
+  const narrowMQ = window.matchMedia("(max-width: 960px)");
+  const hasPopover = Object.hasOwn(HTMLElement.prototype, "popover");
+  function syncNav() {
+    // setAttribute/removeAttribute en vez de la propiedad .popover (recomendado por la guía)
+    const collapsed = narrowMQ.matches && hasPopover;
+    if (collapsed) navList.setAttribute("popover", "auto");
+    else navList.removeAttribute("popover");
+    navBtn.hidden = !collapsed;
+  }
+  syncNav();
+  narrowMQ.addEventListener("change", syncNav);
+  navList.addEventListener("click", (e) => {
+    if (hasPopover && e.target.closest("a") && navList.matches(":popover-open")) navList.hidePopover();
+  });
+
+  const navLinks = $$("a[href^='#']", navList);
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      navLinks.forEach((a) => {
+        if (a.hash === `#${en.target.id}`) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  ["whoami", ...navLinks.map((a) => a.hash.slice(1))].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+
   $$("[data-link]").forEach((el) => { el.href = P.links[el.dataset.link] || "#"; });
   $$("[data-modkey]").forEach((el) => { el.textContent = isMac ? "⌘" : "Ctrl"; });
   $("#year").textContent = new Date().getFullYear();
@@ -98,7 +130,8 @@
   const toastEl = $("#toast");
   let toastTimer;
   function toast(msg) {
-    toastEl.textContent = msg;
+    // El check es decorativo: aria-hidden para que el lector sólo anuncie el mensaje
+    toastEl.innerHTML = `<span class="toast__icon" aria-hidden="true">✓</span> ${esc(msg)}`;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
@@ -215,6 +248,53 @@
   });
 
   /* ------------------------------------------------------------------ *
+   * Hero: al azar, consola API o mapa de componentes de un proyecto
+   * destacado (mismos datos que el inspector; cada nodo abre el inspector).
+   * ------------------------------------------------------------------ */
+  const heroMap = $("#heromap");
+  const featured = P.projects.filter((p) => p.featured && p.nodes && p.nodes.length);
+  const heroProject = featured.length && Math.random() < 0.5
+    ? featured[Math.floor(Math.random() * featured.length)] : null;
+  let heroNode = heroProject ? heroProject.nodes[0].id : null;
+  if (heroProject) { api.hidden = true; heroMap.hidden = false; }
+
+  function renderHeroMap() {
+    if (!heroProject) return;
+    const p = heroProject;
+    $("#heromap-project").textContent = L(p.title);
+    const lines = p.edges.map(([a, b]) => {
+      const A = p.nodes.find((n) => n.id === a), B = p.nodes.find((n) => n.id === b);
+      return `<line data-edge="${a} ${b}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" vector-effect="non-scaling-stroke"/>`;
+    }).join("");
+    $("#heromap-map").innerHTML = `<div class="archmap__stage"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>` +
+      p.nodes.map((n) => `
+        <button type="button" class="node" data-hero-node="${esc(n.id)}" style="left:${n.x}%;top:${n.y}%"
+          aria-label="${esc(`${L(n.label)} · ${kindLabel[n.kind] || n.kind}. ${tr("proj.inspectAria", L(p.title))}`)}">
+          <span class="node__kind">${esc(kindLabel[n.kind] || n.kind)}</span>${esc(L(n.label))}
+        </button>`).join("") + `</div>`;
+    $("#heromap-open").setAttribute("aria-label", tr("proj.inspectAria", L(p.title)));
+    selectHeroNode(heroNode);
+  }
+
+  function selectHeroNode(id) {
+    const n = heroProject.nodes.find((x) => x.id === id);
+    if (!n) return;
+    heroNode = id;
+    $$(".node", heroMap).forEach((b) => b.classList.toggle("is-active", b.dataset.heroNode === id));
+    $$("line[data-edge]", heroMap).forEach((l) => l.classList.toggle("is-active", l.dataset.edge.split(" ").includes(id)));
+    $("#heromap-node").innerHTML = `<strong>${esc(L(n.label))}</strong> ${esc(L(n.role))}`;
+  }
+
+  heroMap.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-hero-node]");
+    if (b) { openDrawer(heroProject.id, b); selectNode(b.dataset.heroNode); return; }
+    if (e.target.closest("#heromap-open")) openDrawer(heroProject.id, e.target.closest("#heromap-open"));
+  });
+  const heroHover = (e) => { const b = e.target.closest("[data-hero-node]"); if (b) selectHeroNode(b.dataset.heroNode); };
+  heroMap.addEventListener("mouseover", heroHover);
+  heroMap.addEventListener("focusin", heroHover);
+
+  /* ------------------------------------------------------------------ *
    * Render: experiencia, proyectos, stack
    * ------------------------------------------------------------------ */
   function renderExperience() {
@@ -266,7 +346,7 @@
         <div class="project__mini">${miniMap(p)}</div>
         <div class="chips">${p.tags.slice(0, 8).map((t) => chip(t)).join("")}${p.tags.length > 8 ? `<span class="chip">+${p.tags.length - 8}</span>` : ""}</div>
         <div class="project__foot">
-          <span class="mono muted" style="font-size:11.5px">${esc(tr("proj.meta", p.nodes.length, p.adrs.length))}</span>
+          <span class="mono muted" style="font-size:0.72rem">${esc(tr("proj.meta", p.nodes.length, p.adrs.length))}</span>
           ${p.repo ? `<a class="project__repo mono" href="${esc(p.repo)}" target="_blank" rel="noopener" aria-label="${esc(tr("proj.repoAria", title))}">github ↗</a>` : ""}
           <button type="button" class="project__open" data-inspect="${esc(p.id)}" aria-label="${esc(tr("proj.inspectAria", title))}">inspect →</button>
         </div>
@@ -327,15 +407,20 @@
   });
 
   /* ------------------------------------------------------------------ *
-   * Gestión de foco para diálogos
+   * Diálogos nativos (<dialog> + showModal): foco, Esc e inercia los da
+   * el navegador. closedby="any" añade cerrar al pulsar fuera; donde no
+   * existe (Safari) se emula midiendo el puntero, no event.target.
    * ------------------------------------------------------------------ */
-  function trapFocus(container, e) {
-    const f = $$('button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])', container)
-      .filter((el) => el.offsetParent !== null);
-    if (!f.length) return;
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
-    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e, d) => {
+      const r = d.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    $$('dialog[closedby="any"]').forEach((d) => {
+      let pressedOutside = false;
+      d.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, d); });
+      d.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, d)) d.close(); });
+    });
   }
 
   /* ------------------------------------------------------------------ *
@@ -392,19 +477,16 @@
     fillDrawer(p);
     selectTab("map");
     selectNode(p.nodes[0].id);
-    drawer.hidden = false;
-    document.body.classList.add("is-locked");
-    $("[data-close-drawer].icon-btn").focus();
+    if (!drawer.open) drawer.showModal(); // enfoca el botón con autofocus
     history.replaceState(null, "", `${location.search}#inspect/${p.id}`);
   }
 
-  function closeDrawer() {
-    if (drawer.hidden) return;
-    drawer.hidden = true;
-    document.body.classList.remove("is-locked");
+  function closeDrawer() { if (drawer.open) drawer.close(); }
+  /* "close" cubre todas las vías: botón, Esc, clic fuera y gesto atrás */
+  drawer.addEventListener("close", () => {
     history.replaceState(null, "", location.pathname + location.search);
-    if (drawerReturn && document.contains(drawerReturn)) drawerReturn.focus();
-  }
+    if (drawerReturn && document.contains(drawerReturn)) drawerReturn.focus({ preventScroll: true });
+  });
 
   function selectNode(id) {
     const p = currentProject;
@@ -415,10 +497,10 @@
     const links = p.edges.filter((e) => e.includes(id)).map((e) => e[0] === id ? e[1] : e[0])
       .map((x) => L(p.nodes.find((n2) => n2.id === x).label));
     $("#node-detail").innerHTML = `
-      <h3>${esc(L(n.label))} <span class="mono muted" style="font-size:11px;font-weight:400">· ${esc(kindLabel[n.kind] || n.kind)}</span></h3>
+      <h3>${esc(L(n.label))} <span class="mono muted" style="font-size:0.6875rem;font-weight:400">· ${esc(kindLabel[n.kind] || n.kind)}</span></h3>
       <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.role"))}</span>${esc(L(n.role))}</div>
       <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.protocols"))}</span><div class="chips">${n.protocols.map((x) => `<span class="chip">${esc(L(x))}</span>`).join("")}</div></div>
-      <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.links"))}</span><span class="mono" style="font-size:12.5px">${links.map(esc).join(" · ") || "—"}</span></div>
+      <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.links"))}</span><span class="mono" style="font-size:0.78rem">${links.map(esc).join(" · ") || "—"}</span></div>
       <div class="node-detail__row"><span class="node-detail__label">${esc(tr("node.decision"))}</span><p class="node-detail__decision">${esc(L(n.decision))}</p></div>`;
   }
 
@@ -444,7 +526,6 @@
     if (node && window.matchMedia("(hover: hover)").matches) selectNode(node.dataset.node);
   });
   drawer.addEventListener("keydown", (e) => {
-    if (e.key === "Tab") trapFocus(drawer, e);
     if (e.target.getAttribute("role") === "tab" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
       const next = e.target.id === "tab-map" ? "adr" : "map";
       selectTab(next);
@@ -547,21 +628,17 @@
   }
 
   function openPalette(prefill = "") {
-    if (!palette.hidden) return;
+    if (palette.open) return;
     paletteReturn = document.activeElement;
-    palette.hidden = false;
-    document.body.classList.add("is-locked");
     pInput.value = prefill;
     pIndex = 0;
     renderPalette();
-    pInput.focus();
+    palette.showModal(); // enfoca el input con autofocus
   }
-  function closePalette() {
-    if (palette.hidden) return;
-    palette.hidden = true;
-    if (drawer.hidden) document.body.classList.remove("is-locked");
-    if (paletteReturn && document.contains(paletteReturn) && drawer.hidden) paletteReturn.focus({ preventScroll: true });
-  }
+  function closePalette() { if (palette.open) palette.close(); }
+  palette.addEventListener("close", () => {
+    if (paletteReturn && document.contains(paletteReturn) && !drawer.open) paletteReturn.focus({ preventScroll: true });
+  });
 
   pInput.addEventListener("input", () => { pIndex = 0; renderPalette(); });
   pInput.addEventListener("keydown", (e) => {
@@ -577,24 +654,21 @@
     const li = e.target.closest(".palette__item");
     if (li && +li.dataset.i !== pIndex) movePalette(+li.dataset.i - pIndex);
   });
-  palette.addEventListener("click", (e) => { if (e.target.closest("[data-close-palette]")) closePalette(); });
-  palette.addEventListener("keydown", (e) => { if (e.key === "Tab") e.preventDefault(); });
   $$("[data-open-palette]").forEach((b) => b.addEventListener("click", () => openPalette()));
 
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      palette.hidden ? openPalette() : closePalette();
+      palette.open ? closePalette() : openPalette();
       return;
     }
+    // Esc en un diálogo abierto lo cierra el navegador; aquí sólo limpia el filtro.
     if (e.key === "Escape") {
-      if (!palette.hidden) closePalette();
-      else if (!drawer.hidden) closeDrawer();
-      else if (activeFilter) setFilter(null);
+      if (!palette.open && !drawer.open && activeFilter) setFilter(null);
       return;
     }
     // "/" abre la paleta si no se está escribiendo
-    if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && palette.hidden) {
+    if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && !palette.open) {
       e.preventDefault();
       openPalette();
     }
@@ -709,13 +783,14 @@
     applyStatic();
     renderMetrics();
     apiRespond();
+    renderHeroMap();
     renderExperience();
     renderProjects();
     renderStack();
     ALL = commands();
     if (activeFilter) setFilter(activeFilter, { toggle: false });
-    if (!palette.hidden) renderPalette();
-    if (!drawer.hidden && currentProject) {
+    if (palette.open) renderPalette();
+    if (drawer.open && currentProject) {
       const tab = $("#tab-adr").getAttribute("aria-selected") === "true" ? "adr" : "map";
       fillDrawer(currentProject);
       selectNode(currentNode || currentProject.nodes[0].id);
