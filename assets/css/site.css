@@ -577,7 +577,9 @@ body::after {
 .card:hover::before, .card:focus-within::before { --c: var(--ok); }
 /* Destello de luz transversal sobre el cristal al pasar el ratón (izquierda → derecha).
    Una banda diagonal en un fondo 250% de ancho; animar background-position no
-   requiere overflow: hidden. Al salir vuelve sin transición (sin barrido inverso). */
+   requiere overflow: hidden. Ciclo de 20s: el barrido ocupa los primeros 2.5s
+   (12.5%) y el resto la banda espera fuera de la tarjeta; se repite mientras
+   dure el hover y al salir se corta sin barrido inverso. */
 @media (hover: hover) {
   .card::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
@@ -587,9 +589,10 @@ body::after {
       100% 0 / 250% 100% no-repeat;
     opacity: 0;
   }
-  .card:hover::after {
-    background-position: 0 0; opacity: 1;
-    transition: background-position 2.5s var(--ease), opacity .2s;
+  .card:hover::after { opacity: 1; animation: sheen 20s infinite; }
+  @keyframes sheen {
+    0% { background-position: 100% 0; animation-timing-function: var(--ease); }
+    12.5%, 100% { background-position: 0 0; }
   }
 }
 .project:hover, .stack-group:hover, .exp:hover {
