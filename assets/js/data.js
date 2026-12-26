@@ -482,6 +482,100 @@
         ]
       },
       {
+        id: "sales-dashboard",
+        title: t("Sales dashboard", "Panel de ventas"),
+        kicker: "React 19 · TypeScript · Vite",
+        summary: t(
+          "Dashboard for a small online store: orders, payments, stock and metrics, with search, undo, dark mode and two languages. Runs without a backend over sample data.",
+          "Panel para una tienda en línea pequeña: pedidos, pagos, stock y métricas, con buscador, deshacer, modo oscuro y dos idiomas. Funciona sin servidor, con datos de ejemplo."
+        ),
+        tags: ["react", "typescript", "vite"],
+        featured: false,
+        repo: "https://github.com/stragari02/sales-dashboard",
+        nodes: [
+          { id: "views", label: t("Screens", "Pantallas"), kind: "frontend", x: 14, y: 24,
+            role: t("Overview, orders, payments and products, with a detail panel and a phone layout.",
+              "Resumen, pedidos, pagos y productos, con panel de detalle y versión para celular."),
+            protocols: ["React 19", "CSS @layer"],
+            decision: t("Each screen has its own hash address, so the Back button and shared links work.",
+              "Cada pantalla tiene su dirección con hash: funcionan el botón Atrás y los enlaces compartidos.") },
+          { id: "store", label: "Store", kind: "core", x: 48, y: 50,
+            role: t("Keeps orders and products in memory and shares them with every screen.",
+              "Guarda pedidos y productos en memoria y los comparte con todas las pantallas."),
+            protocols: ["React Context"],
+            decision: t("Every order change goes through one function that also adjusts the stock.",
+              "Todo cambio de un pedido pasa por una sola función que también ajusta el stock.") },
+          { id: "sales", label: "sales.ts", kind: "service", x: 84, y: 22,
+            role: t("Totals, comparison with the previous period, days of stock left and sales by city.",
+              "Totales, comparación con el período anterior, días de stock y ventas por ciudad."),
+            protocols: ["TypeScript"],
+            decision: t("Pure functions that receive the current date, so they can be tested without a browser.",
+              "Funciones puras que reciben la fecha actual: se prueban sin navegador.") },
+          { id: "data", label: t("Sample data", "Datos de ejemplo"), kind: "data", x: 84, y: 80,
+            role: t("Invented orders and products in two JSON files.",
+              "Pedidos y productos inventados en dos archivos JSON."),
+            protocols: ["JSON"],
+            decision: t("Dates are stored as time ago, so the dashboard always shows recent sales.",
+              "Las fechas se guardan como hace cuánto, así el panel siempre muestra ventas recientes.") }
+        ],
+        edges: [["views", "store"], ["views", "sales"], ["store", "sales"], ["store", "data"]],
+        adrs: [
+          { title: t("Flat data instead of a backend", "Datos planos en lugar de un servidor"),
+            problem: t("Anyone should be able to run the project and try every action without accounts or setup.",
+              "Cualquiera debe poder ejecutar el proyecto y probar cada acción sin cuentas ni configuración."),
+            rejected: t("Requiring a database and sign-in.", "Exigir una base de datos e inicio de sesión."),
+            why: t("JSON files and in-memory state are enough for a demo. The cost: changes are lost on reload.",
+              "Archivos JSON y estado en memoria alcanzan para una demo. El coste: los cambios se pierden al recargar.") }
+        ]
+      },
+      {
+        id: "react-ui-kit",
+        title: "React UI Kit",
+        kicker: "React 19 · TypeScript · Design tokens",
+        summary: t(
+          "Accessible component library with calendar, toasts, dialogs and forms, styled with design tokens and 8 themes. Includes a demo and automated tests.",
+          "Librería de componentes accesibles con calendario, avisos, diálogos y formularios, con design tokens y 8 temas. Incluye demo y pruebas automáticas."
+        ),
+        tags: ["react", "typescript", "vite"],
+        featured: false,
+        repo: "https://github.com/stragari02/react-ui-kit",
+        nodes: [
+          { id: "tokens", label: "Design tokens", kind: "data", x: 14, y: 50,
+            role: t("Colors, spacing, type and motion as CSS variables.",
+              "Colores, espacios, tipografía y movimiento como variables CSS."),
+            protocols: ["CSS custom properties", "JSON"],
+            decision: t("Components only read tokens, never fixed colors.",
+              "Los componentes solo leen tokens, nunca colores fijos.") },
+          { id: "themes", label: t("8 themes", "8 temas"), kind: "service", x: 48, y: 20,
+            role: t("Each theme changes the tokens for light and dark mode.",
+              "Cada tema cambia los tokens para modo claro y oscuro."),
+            protocols: ["CSS @layer", "light-dark()"],
+            decision: t("Changing the theme is changing one HTML attribute.",
+              "Cambiar de tema es cambiar un atributo HTML.") },
+          { id: "components", label: t("Components", "Componentes"), kind: "core", x: 48, y: 80,
+            role: t("Buttons, fields, dialogs, toasts, navigation and calendar.",
+              "Botones, campos, diálogos, avisos, navegación y calendario."),
+            protocols: ["React 19", "TypeScript"],
+            decision: t("Labels, hints and errors are connected to their field automatically.",
+              "Etiquetas, ayudas y errores se conectan solos con su campo.") },
+          { id: "demo", label: "Demo", kind: "frontend", x: 84, y: 50,
+            role: t("Page to try the components and switch themes.",
+              "Página para probar los componentes y cambiar de tema."),
+            protocols: ["Vite"],
+            decision: t("Uses the same source as the library, with no separate copy.",
+              "Usa el mismo código de la librería, sin una copia aparte.") }
+        ],
+        edges: [["tokens", "themes"], ["tokens", "components"], ["themes", "demo"], ["components", "demo"]],
+        adrs: [
+          { title: t("Themes in CSS instead of JavaScript", "Temas en CSS en lugar de JavaScript"),
+            problem: t("One set of components has to look different on each site.",
+              "Un mismo conjunto de componentes debe verse distinto en cada sitio."),
+            rejected: t("Computing styles in JavaScript at run time.", "Calcular los estilos con JavaScript al ejecutar."),
+            why: t("CSS variables and layers change the whole look without rendering the components again. The cost: it needs recent browsers.",
+              "Las variables y capas de CSS cambian todo el aspecto sin volver a dibujar los componentes. El coste: requiere navegadores recientes.") }
+        ]
+      },
+      {
         id: "nova",
         title: "NOVA: Salto Estelar",
         kicker: "Phaser 3 · TypeScript · Vite",
@@ -572,7 +666,7 @@
       data: ["PostgreSQL", "SQL Server", "Oracle", "MongoDB", "Redis"],
       devops: ["Docker", "CI/CD", "AWS", "Azure"]
     },
-    languages: { es: "native", en: "professional" },
+    languages: { es: "native", en: "intermediate (B1)" },
     links: {
       github: P.links.github,
       linkedin: P.links.linkedin,
