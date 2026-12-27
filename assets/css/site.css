@@ -356,6 +356,10 @@ button.chip:hover { border-color: var(--border-strong); color: var(--text); }
 .project:hover .project__open { color: var(--ok); }
 .project__repo { margin-left: auto; font-size: 0.75rem; color: var(--text-faint); white-space: nowrap; }
 .project__repo:hover { color: var(--ok); text-decoration: underline; text-underline-offset: 3px; }
+.project__demo { min-height: 28px; display: inline-flex; align-items: center; margin-left: auto; padding: 0 10px; border: 1px solid var(--ok); border-radius: 6px; font-size: 0.75rem; color: var(--ok); white-space: nowrap; }
+.project__demo:hover { background: rgba(16, 185, 129, .12); }
+.project__demo + .project__repo { margin-left: 0; }
+.project__foot:has(.project__demo) { flex-wrap: wrap; }
 .drawer__repo { align-self: flex-start; font-size: 0.75rem; color: var(--ok); text-decoration: underline; text-decoration-color: rgba(16, 185, 129, .4); text-underline-offset: 3px; }
 .drawer__repo[hidden] { display: none; }
 

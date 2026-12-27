@@ -492,6 +492,7 @@
         tags: ["react", "typescript", "vite"],
         featured: false,
         repo: "https://github.com/stragari02/sales-dashboard",
+        demo: "sales-dashboard/",
         nodes: [
           { id: "views", label: t("Screens", "Pantallas"), kind: "frontend", x: 14, y: 24,
             role: t("Overview, orders, payments and products, with a detail panel and a phone layout.",

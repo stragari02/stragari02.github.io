@@ -347,6 +347,7 @@
         <div class="chips">${p.tags.slice(0, 8).map((t) => chip(t)).join("")}${p.tags.length > 8 ? `<span class="chip">+${p.tags.length - 8}</span>` : ""}</div>
         <div class="project__foot">
           <span class="mono muted" style="font-size:0.72rem">${esc(tr("proj.meta", p.nodes.length, p.adrs.length))}</span>
+          ${p.demo ? `<a class="project__demo mono" href="${esc(p.demo)}" target="_blank" rel="noopener" aria-label="${esc(tr("proj.demoAria", title))}">${esc(tr("proj.demo"))} ↗</a>` : ""}
           ${p.repo ? `<a class="project__repo mono" href="${esc(p.repo)}" target="_blank" rel="noopener" aria-label="${esc(tr("proj.repoAria", title))}">github ↗</a>` : ""}
           <button type="button" class="project__open" data-inspect="${esc(p.id)}" aria-label="${esc(tr("proj.inspectAria", title))}">inspect →</button>
         </div>
